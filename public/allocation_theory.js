@@ -1,10 +1,10 @@
 /* =========================================================================
    Tab 06: 資產配置理論與效率前緣 (Multi-Asset Allocation Theory & Efficient Frontier)
-   - Part 1: MPT Mathematical Proof & Interactive Correlation Floor Simulator
-   - Part 2: Live 9-ETF Efficient Frontier (Unconstrained & Guard-railed) computed
-             directly from public/data/market_macro_data.json (52-year dataset)
-   - Part 3: Live 6-Crisis Stress Test & 52-Year Rebalancing Backtest computed
-             directly from public/data/market_macro_data.json
+   100% powered by the platform's built-in data/market_macro_data.json:
+   - Built-in 9 ETF asset classes (asset_keys, asset_meta, asset_stats, cov_matrix)
+   - Built-in portfolios: 100% US Core (SPY), 60/40 (SPY/AGG), Platform Macro Analog
+     Optimal Portfolio (analog_engine.composite_optimal_weights), and 9-ETF Guard-railed Max Sharpe
+   - 52-year monthly history (1975–2026) & 6 built-in crisis_windows
    ========================================================================= */
 (function () {
   'use strict';
@@ -14,15 +14,7 @@
   var corrChart = null;
   var efChart = null;
   var efMode = 'unconstrained';
-  var selectedPointIdx = 4;
-
-  var LIVE_REF_PORTFOLIOS = [
-    { id: 'P4321', name: '4-3-2-1 全天候 (SPY/TLT/現金/GLD)', highlight: true,  w: { us_eq: 0.40, long_ust: 0.30, cash: 0.20, gold: 0.10 } },
-    { id: 'P6040', name: '傳統 60/40 (SPY/AGG)',              highlight: false, w: { us_eq: 0.60, ig_bond: 0.40 } },
-    { id: 'PEQ',   name: '100% 美股核心 (SPY/CSPX)',          highlight: false, w: { us_eq: 1.00 } },
-    { id: 'PBAL',  name: '均衡多元 ETF 組合 (8類資產)',       highlight: false, w: { us_eq: 0.25, us_tech: 0.10, intl_eq: 0.10, ig_bond: 0.20, long_ust: 0.10, hy_multi: 0.10, gold: 0.10, cash: 0.05 } },
-    { id: 'PDEF',  name: '防守收息組合 (債金現金為主)',       highlight: false, w: { us_eq: 0.15, intl_eq: 0.10, ig_bond: 0.30, long_ust: 0.10, hy_multi: 0.15, gold: 0.10, cash: 0.10 } }
-  ];
+  var selectedPointIdx = 1;
 
   var GUARD_BOUNDS = {
     us_eq:    [0.15, 0.50],
@@ -197,12 +189,16 @@
 
     var prefix = guarded ? 'B' : 'P';
     return picked.map(function (pt, idx) {
-      var wObj = {};
-      keys.forEach(function (k, ki) { wObj[k] = Math.round(pt.w[ki] * 100); });
+      var wObj = {}, wFrac = {};
+      keys.forEach(function (k, ki) {
+        wObj[k] = Math.round(pt.w[ki] * 100);
+        wFrac[k] = pt.w[ki];
+      });
       return {
         pt: prefix + (idx + 1) + (idx === maxShIdx ? ' ★' : ''),
         isMaxSharpe: idx === maxShIdx,
         weights: wObj,
+        wFrac: wFrac,
         ret: pt.ret,
         vol: pt.vol,
         sharpe: pt.sharpe
@@ -286,7 +282,7 @@
       '<div class="th-hero">' +
         '<div class="th-eyebrow">MULTI-ASSET ALLOCATION RESEARCH · 投資者教育專頁</div>' +
         '<h2>更平穩的旅程，相同的終點：多元資產配置理論與效率前緣</h2>' +
-        '<p>為何機構投資者從不把資金押注在單一市場？本頁以諾貝爾經濟學獎現代投資組合理論（MPT）為基礎，<strong>直接連結本平台內置的 9 大 ETF 資產類別與 52 年（1975–2026）真實月度數據</strong>，為投資者直觀拆解<strong>分散投資的數學原理</strong>、<strong>效率前緣曲線</strong>及<strong>六大歷史危機實戰檢驗</strong>。</p>' +
+        '<p>為何機構投資者從不把資金押注在單一市場？本頁以諾貝爾經濟學獎現代投資組合理論（MPT）為基礎，<strong>100% 直接連結本平台內置的 9 大 ETF 資產類別、宏觀類比最優組合與 52 年（1975–2026）真實月度數據</strong>，為投資者直觀拆解<strong>分散投資的數學原理</strong>、<strong>效率前緣曲線</strong>及<strong>六大歷史危機實戰檢驗</strong>。</p>' +
       '</div>' +
 
       '<div class="th-quotes">' +
@@ -323,7 +319,7 @@
               '<p>只要相關系數 <strong>ρ &lt; 1</strong>，上述差額必定為正，即 <strong>σ(P) &lt; w₁σ₁ + w₂σ₂</strong>。相關性越低（甚至為負），波動互相抵銷的「免費午餐」就越大。</p>' +
             '</div>' +
             '<div class="th-step">' +
-              '<div class="th-step-h">3. 本平台內置 ETF 數據實證</div>' +
+              '<div class="th-step-h">3. 本平台原有基準與宏觀類比組合實證</div>' +
               '<p id="th-part1-proof">正在根據平台內置 9 大 ETF 協方差矩陣計算實際風險降幅…</p>' +
             '</div>' +
             '<div class="th-callout">' +
@@ -358,7 +354,7 @@
 
       '<div class="th-card">' +
         '<h3 class="th-sec-title"><span class="th-sec-badge">PART 02</span> 效率前緣曲線（Efficient Frontier）<span class="th-live-pill">● 實時連結平台內置 9 大 ETF 數據</span></h3>' +
-        '<p class="th-sec-sub">直接以本平台內置的 <strong>9 大 ETF 資產類別</strong>（美股核心 SPY/CSPX、美股科技 EQQQ、港股/國際 2800.HK/EFA、投資級債 AGG、美國長債 TLT、高收益 HYG、黃金 GLD/2840.HK、REITs VNQ、貨幣基金 3096.HK）及其真實協方差矩陣，即時運算效率前緣與最優配置。</p>' +
+        '<p class="th-sec-sub">直接以本平台內置的 <strong>9 大 ETF 資產類別</strong>（美股核心 SPY/CSPX、美股科技 EQQQ、港股/國際 2800.HK/EFA、投資級債 AGG、美國長債 TLT、高收益 HYG、黃金 GLD/2840.HK、REITs VNQ、貨幣基金 3096.HK）及其真實協方差矩陣，即時運算效率前緣並對照本平台原有基準與宏觀類比組合。</p>' +
 
         '<div class="th-concepts">' +
           '<div class="th-concept">' +
@@ -371,7 +367,7 @@
           '</div>' +
           '<div class="th-concept">' +
             '<h4>③ 為何實戰需加「護欄約束（Guard-rails）」？</h4>' +
-            '<p>純數學無約束優化往往過度集中於少數資產；加入機構上下限護欄（美股核心 15–50%、投級債 5–35%、黃金 5–25%、短債 5–30% 等）後，組合更貼合真實客戶配置。</p>' +
+            '<p>純數學無約束優化往往過度集中於少數資產；加入機構上下限護欄（美股核心 15–50%、投級債 5–35%、黃金 5–25%、貨幣基金 5–30% 等）後，組合更貼合真實客戶配置。</p>' +
           '</div>' +
         '</div>' +
 
@@ -399,14 +395,14 @@
 
       '<div class="th-card">' +
         '<h3 class="th-sec-title"><span class="th-sec-badge">PART 03</span> 52 年六大歷史危機實戰檢驗與再平衡紀律<span class="th-live-pill">● 實時回測 1975–2026 平台數據</span></h3>' +
-        '<p class="th-sec-sub">直接調用本平台內置的 <strong>1975–2026 年（624 個月）ETF 基準月度回報序列</strong>與 <strong>6 大歷史危機窗口</strong>，實時計算不同 ETF 配置組合在真實危機中的抗跌能力與再平衡效果。</p>' +
+        '<p class="th-sec-sub">直接調用本平台內置的 <strong>1975–2026 年（624 個月）ETF 基準月度回報序列</strong>、<strong>宏觀類比最優組合</strong>與 <strong>6 大歷史危機窗口</strong>，實時計算不同配置在真實危機中的抗跌能力與再平衡效果。</p>' +
         '<div class="th-grid-2">' +
           '<div class="th-table-wrap">' +
             '<table class="th-tbl" id="th-crisis-table"><thead><tr><th>載入中…</th></tr></thead></table>' +
           '</div>' +
           '<div>' +
             '<div class="th-step">' +
-              '<div class="th-step-h">平台內置 52 年（1975–2026）再平衡頻率實測（4-3-2-1 組合，計入 10 bps 成本）</div>' +
+              '<div class="th-step-h">平台內置 52 年（1975–2026）再平衡頻率實測（本平台宏觀類比最優組合，計入 10 bps 成本）</div>' +
               '<div class="th-table-wrap" style="margin-top:8px"><table class="th-tbl" id="th-rebal-table"></table></div>' +
             '</div>' +
             '<div class="th-callout">' +
@@ -417,7 +413,7 @@
             '</div>' +
           '</div>' +
         '</div>' +
-        '<p class="th-foot" id="th-part3-foot">資料來源：本平台內置 data/market_macro_data.json（FRED / Yahoo Finance / 1975 年起歷史基準月度序列）；所有前緣點、危機區間回報及再平衡指標均由瀏覽器即時運算，與平台其他分頁數據完全一致。</p>' +
+        '<p class="th-foot" id="th-part3-foot">資料來源：本平台內置 data/market_macro_data.json（FRED / Yahoo Finance / 1975 年起歷史基準月度序列）；所有前緣點、基準對比、危機區間回報及再平衡指標均由瀏覽器即時運算，與平台 Tab 01–05 數據完全一致。</p>' +
       '</div>';
   }
 
@@ -500,36 +496,62 @@
     cachedFrontiers.unconstrained = buildFrontierPoints(keys, muArr, cov, cachedRf, false);
     cachedFrontiers.guardrailed = buildFrontierPoints(keys, muArr, cov, cachedRf, true);
 
-    cachedRefStats = LIVE_REF_PORTFOLIOS.map(function (rp) {
+    // Build platform's OWN built-in portfolios directly from data/market_macro_data.json
+    var wAnalog = {};
+    var rawAnalog = (d.analog_engine && d.analog_engine.composite_optimal_weights) || {};
+    var sumA = keys.reduce(function (acc, k) { return acc + (Number(rawAnalog[k]) || 0); }, 0);
+    keys.forEach(function (k) { wAnalog[k] = sumA > 0 ? (Number(rawAnalog[k]) || 0) / sumA : (1 / keys.length); });
+
+    var wEqual = {};
+    keys.forEach(function (k) { wEqual[k] = 1 / keys.length; });
+
+    var w6040 = { us_eq: 0.60, ig_bond: 0.40 };
+    var wSp500 = { us_eq: 1.00 };
+    var maxGrd = cachedFrontiers.guardrailed.find(function (x) { return x.isMaxSharpe; }) || cachedFrontiers.guardrailed[1];
+    var wGrdMax = maxGrd.wFrac;
+
+    var builtInDefs = [
+      { id: 'ANALOG', name: '本平台宏觀類比最優組合（9類ETF）', highlight: true,  w: wAnalog },
+      { id: 'P6040',  name: '傳統 60/40 基準（60% SPY + 40% AGG）', highlight: false, w: w6040 },
+      { id: 'SP500',  name: '100% 美股核心基準（SPY / CSPX）', highlight: false, w: wSp500 },
+      { id: 'EQUAL',  name: '9 類內置 ETF 等權重組合', highlight: false, w: wEqual },
+      { id: 'GRDMAX', name: '實戰護欄最大夏普組合（' + maxGrd.pt + '）', highlight: false, w: wGrdMax }
+    ];
+
+    cachedRefStats = builtInDefs.map(function (rp) {
       var wArr = keys.map(function (k) { return rp.w[k] || 0; });
       var cma = portStatsFromCov(wArr, muArr, cov, cachedRf);
       var bt = backtestPortfolio(months, returnsMap, rp.w, 12, 10);
       return { id: rp.id, name: rp.name, highlight: rp.highlight, w: rp.w, ret: cma.ret, vol: cma.vol, sharpe: cma.sharpe, bt: bt };
     });
 
-    var r4321 = cachedRefStats[0];
-    var rEq = cachedRefStats[2];
-    var maxUnc = cachedFrontiers.unconstrained.find(function (x) { return x.isMaxSharpe; }) || cachedFrontiers.unconstrained[4];
+    var rAnalog = cachedRefStats[0];
+    var r6040 = cachedRefStats[1];
+    var rSp500 = cachedRefStats[2];
+    var rGrdMax = cachedRefStats[4];
+    var maxUnc = cachedFrontiers.unconstrained.find(function (x) { return x.isMaxSharpe; }) || cachedFrontiers.unconstrained[1];
+
+    // 1. Top KPIs (100% live from platform built-in portfolios)
     var kpiEl = document.getElementById('th-live-kpis');
-    if (kpiEl && r4321 && rEq) {
-      var retRatio = Math.round((r4321.bt.cagr / rEq.bt.cagr) * 100);
-      var volRatio = Math.round((r4321.bt.vol / rEq.bt.vol) * 100);
+    if (kpiEl) {
+      var retRatio = Math.round((rAnalog.bt.cagr / rSp500.bt.cagr) * 100);
+      var volRatio = Math.round((rAnalog.bt.vol / rSp500.bt.vol) * 100);
       var yrRange = (d.metadata.history_start || '1975-01').slice(0, 4) + '–' + (d.metadata.history_end || '2026-12').slice(0, 4);
       kpiEl.innerHTML =
         '<div class="th-kpi">' +
           '<div class="th-kpi-val">' + retRatio + '% / ' + volRatio + '%</div>' +
           '<div class="th-kpi-lbl">以約 ' + volRatio + '% 波動，換取 ' + retRatio + '% 美股回報</div>' +
-          '<div class="th-kpi-sub">' + yrRange + ' 本平台實測：4-3-2-1 年化回報 ' + r4321.bt.cagr + '%（純美股 ' + rEq.bt.cagr + '%），波動率僅 ' + r4321.bt.vol + '%（純美股 ' + rEq.bt.vol + '%）。</div>' +
+          '<div class="th-kpi-sub">' + yrRange + ' 本平台實測：宏觀類比最優組合年化回報 ' + rAnalog.bt.cagr + '%（純美股 ' + rSp500.bt.cagr + '%），波動率僅 ' + rAnalog.bt.vol + '%（純美股 ' + rSp500.bt.vol + '%）。</div>' +
         '</div>' +
         '<div class="th-kpi">' +
-          '<div class="th-kpi-val" style="color:var(--accent-jade)">' + r4321.bt.maxDD + '% vs ' + rEq.bt.maxDD + '%</div>' +
+          '<div class="th-kpi-val" style="color:var(--accent-jade)">' + rAnalog.bt.maxDD + '% vs ' + rSp500.bt.maxDD + '%</div>' +
           '<div class="th-kpi-lbl">52 年最深回撤大減逾半</div>' +
           '<div class="th-kpi-sub">跨越多輪滯脹、科網泡沫與金融海嘯，多元配置顯著收窄資產淨值谷底跌幅。</div>' +
         '</div>' +
         '<div class="th-kpi">' +
-          '<div class="th-kpi-val" style="color:var(--accent-gold)">' + maxUnc.sharpe.toFixed(2) + '</div>' +
-          '<div class="th-kpi-lbl">9-ETF 前緣最大夏普比率</div>' +
-          '<div class="th-kpi-sub">以平台內置 9 類 ETF 預期回報與協方差優化（無風險利率 ' + cachedRf.toFixed(2) + '%），遠高於單一美股。</div>' +
+          '<div class="th-kpi-val" style="color:var(--accent-gold)">' + rAnalog.bt.sharpe.toFixed(2) + ' vs ' + rSp500.bt.sharpe.toFixed(2) + '</div>' +
+          '<div class="th-kpi-lbl">52 年實測夏普比率顯著勝出</div>' +
+          '<div class="th-kpi-sub">宏觀類比最優組合夏普 ' + rAnalog.bt.sharpe.toFixed(2) + '（60/40 為 ' + r6040.bt.sharpe.toFixed(2) + '、純美股 ' + rSp500.bt.sharpe.toFixed(2) + '）；前瞻 9-ETF 前緣最優達 ' + maxUnc.sharpe.toFixed(2) + '。</div>' +
         '</div>' +
         '<div class="th-kpi">' +
           '<div class="th-kpi-val" style="color:var(--ink-primary)">' + (d.metadata.total_years || 52) + ' 年 / 9 類 ETF</div>' +
@@ -538,61 +560,60 @@
         '</div>';
     }
 
+    // 2. Part 1 Step 3 Proof — 100% using platform's OWN built-in portfolios (60/40 + Macro Analog Optimal)
     var proofEl = document.getElementById('th-part1-proof');
-    if (proofEl && r4321) {
-      var wAvgVol = 0;
-      keys.forEach(function (k) {
-        var wk = r4321.w[k] || 0;
-        if (wk > 0 && stats[k]) wAvgVol += wk * stats[k].hist_vol_pct;
-      });
-      var dropPct = wAvgVol > 0 ? Math.round((1 - r4321.vol / wAvgVol) * 100) : 0;
+    if (proofEl) {
+      var wAvgVol6040 = 0.60 * stats.us_eq.hist_vol_pct + 0.40 * stats.ig_bond.hist_vol_pct;
+      var drop6040 = Math.round((1 - r6040.vol / wAvgVol6040) * 100);
+
+      var wAvgVolAnalog = 0;
+      keys.forEach(function (k) { wAvgVolAnalog += (wAnalog[k] || 0) * (stats[k] ? stats[k].hist_vol_pct : 0); });
+      var dropAnalog = Math.round((1 - rAnalog.vol / wAvgVolAnalog) * 100);
+
       proofEl.innerHTML =
-        '• <strong>本平台 4-3-2-1 基準組合</strong>（40% SPY + 30% TLT + 20% 貨幣基金 + 10% GLD）：按 4 類資產單獨波動率加權平均為 <strong>' + wAvgVol.toFixed(1) + '%</strong> → 實際組合波動率僅 <strong>' + r4321.vol.toFixed(1) + '%</strong>，<strong>風險比各部分平均直降 ' + dropPct + '%</strong>。<br/>' +
-        '• <strong>均衡多元 ETF 組合（8 類資產）</strong>：預期回報 <strong>' + cachedRefStats[3].ret.toFixed(1) + '%</strong>，波動率僅 <strong>' + cachedRefStats[3].vol.toFixed(1) + '%</strong>（低於純美股 ' + stats.us_eq.hist_vol_pct.toFixed(1) + '% 逾四成）。';
+        '• <strong>本平台傳統 60/40 基準（60% SPY + 40% AGG）</strong>：按兩類資產單獨波動率加權平均為 <strong>' + wAvgVol6040.toFixed(1) + '%</strong> → 實際組合波動率僅 <strong>' + r6040.vol.toFixed(1) + '%</strong>，<strong>風險比加權平均直降 ' + drop6040 + '%</strong>。<br/>' +
+        '• <strong>本平台宏觀類比最優組合（Tab 04 內置 9 類 ETF 權重）</strong>：按 9 類資產單獨波動率加權平均為 <strong>' + wAvgVolAnalog.toFixed(1) + '%</strong> → 實際組合波動率僅 <strong>' + rAnalog.vol.toFixed(1) + '%</strong>（52 年實測年化回報 ' + rAnalog.bt.cagr + '%），<strong>風險比各部分平均直降 ' + dropAnalog + '%</strong>！';
     }
 
+    // 3. Part 2 Efficient Frontier
     switchEf(efMode);
 
+    // 4. Part 3 Crisis Stress Test (100% platform built-in portfolios & crisis_windows)
     var cTbl = document.getElementById('th-crisis-table');
     if (cTbl && d.crisis_windows) {
-      var pEqW = LIVE_REF_PORTFOLIOS[2].w;
-      var p6040W = LIVE_REF_PORTFOLIOS[1].w;
-      var p4321W = LIVE_REF_PORTFOLIOS[0].w;
-      var pBalW = LIVE_REF_PORTFOLIOS[3].w;
-
       var cRows = d.crisis_windows.map(function (cw) {
-        var rEqW = computeWindowReturn(months, returnsMap, pEqW, cw.start, cw.end);
-        var r60W = computeWindowReturn(months, returnsMap, p6040W, cw.start, cw.end);
-        var r43W = computeWindowReturn(months, returnsMap, p4321W, cw.start, cw.end);
-        var rBlW = computeWindowReturn(months, returnsMap, pBalW, cw.start, cw.end);
+        var r1 = computeWindowReturn(months, returnsMap, wSp500, cw.start, cw.end);
+        var r2 = computeWindowReturn(months, returnsMap, w6040, cw.start, cw.end);
+        var r3 = computeWindowReturn(months, returnsMap, wAnalog, cw.start, cw.end);
+        var r4 = computeWindowReturn(months, returnsMap, wGrdMax, cw.start, cw.end);
         return '<tr>' +
           '<td><strong>' + cw.name + '</strong><div style="font-family:var(--font-sans);font-size:.7rem;color:var(--ink-muted)">' + cw.start + ' 至 ' + cw.end + '</div></td>' +
-          '<td class="' + (rEqW < 0 ? 'th-neg' : 'th-pos') + '">' + fmtPct(rEqW) + '</td>' +
-          '<td class="' + (r60W < 0 ? 'th-neg' : 'th-pos') + '">' + fmtPct(r60W) + '</td>' +
-          '<td class="' + (r43W < 0 ? '' : 'th-pos') + '"><strong>' + fmtPct(r43W) + '</strong></td>' +
-          '<td class="' + (rBlW < 0 ? '' : 'th-pos') + '"><strong>' + fmtPct(rBlW) + '</strong></td>' +
+          '<td class="' + (r1 < 0 ? 'th-neg' : 'th-pos') + '">' + fmtPct(r1) + '</td>' +
+          '<td class="' + (r2 < 0 ? 'th-neg' : 'th-pos') + '">' + fmtPct(r2) + '</td>' +
+          '<td class="' + (r3 < 0 ? '' : 'th-pos') + '"><strong>' + fmtPct(r3) + '</strong></td>' +
+          '<td class="' + (r4 < 0 ? '' : 'th-pos') + '"><strong>' + fmtPct(r4) + '</strong></td>' +
         '</tr>';
       }).join('');
 
       cTbl.innerHTML =
-        '<thead><tr><th>平台內置六大歷史危機窗口</th><th>100% 美股<br/>(SPY)</th><th>傳統 60/40<br/>(SPY/AGG)</th><th>4-3-2-1<br/>全天候</th><th>均衡多元<br/>8類 ETF</th></tr></thead>' +
+        '<thead><tr><th>平台內置六大歷史危機窗口</th><th>100% 美股<br/>(SPY)</th><th>傳統 60/40<br/>(SPY/AGG)</th><th>宏觀類比最優<br/>(9類ETF)</th><th>護欄 Max Sharpe<br/>(' + maxGrd.pt + ')</th></tr></thead>' +
         '<tbody>' + cRows +
         '<tr style="background:#F8F6F0"><td><strong>52 年全期最大回撤 (Max DD)</strong></td>' +
-          '<td class="th-neg">' + cachedRefStats[2].bt.maxDD + '%</td>' +
-          '<td>' + cachedRefStats[1].bt.maxDD + '%</td>' +
-          '<td class="th-pos"><strong>' + cachedRefStats[0].bt.maxDD + '%</strong></td>' +
-          '<td class="th-pos"><strong>' + cachedRefStats[3].bt.maxDD + '%</strong></td>' +
+          '<td class="th-neg">' + rSp500.bt.maxDD + '%</td>' +
+          '<td>' + r6040.bt.maxDD + '%</td>' +
+          '<td class="th-pos"><strong>' + rAnalog.bt.maxDD + '%</strong></td>' +
+          '<td class="th-pos"><strong>' + rGrdMax.bt.maxDD + '%</strong></td>' +
         '</tr></tbody>';
     }
 
+    // 5. Part 3 52-Year Rebalancing Comparison on platform's OWN Macro Analog Optimal Portfolio
     var rTbl = document.getElementById('th-rebal-table');
     if (rTbl) {
-      var w4321 = LIVE_REF_PORTFOLIOS[0].w;
       var rbRows = [
-        { lbl: '每年 12 月再平衡（推薦）', res: backtestPortfolio(months, returnsMap, w4321, 12, 10), hi: true },
-        { lbl: '每季再平衡', res: backtestPortfolio(months, returnsMap, w4321, 3, 10), hi: false },
-        { lbl: '每月再平衡', res: backtestPortfolio(months, returnsMap, w4321, 1, 10), hi: false },
-        { lbl: '從不再平衡 (Buy & Hold)', res: backtestPortfolio(months, returnsMap, w4321, 0, 10), hi: false }
+        { lbl: '每年 12 月再平衡（推薦）', res: backtestPortfolio(months, returnsMap, wAnalog, 12, 10), hi: true },
+        { lbl: '每季再平衡', res: backtestPortfolio(months, returnsMap, wAnalog, 3, 10), hi: false },
+        { lbl: '每月再平衡', res: backtestPortfolio(months, returnsMap, wAnalog, 1, 10), hi: false },
+        { lbl: '從不再平衡 (Buy & Hold)', res: backtestPortfolio(months, returnsMap, wAnalog, 0, 10), hi: false }
       ];
       rTbl.innerHTML =
         '<thead><tr><th>再平衡方式</th><th>年化回報</th><th>波動率</th><th>夏普</th><th>最大回撤</th><th>年換手率</th></tr></thead>' +
@@ -672,7 +693,7 @@
 
     var rows = cachedFrontiers[efMode] || [];
     if (!rows.length) return;
-    var maxPt = rows.find(function (r) { return r.isMaxSharpe; }) || rows[4];
+    var maxPt = rows.find(function (r) { return r.isMaxSharpe; }) || rows[1];
     var calSlope = maxPt.vol > 0 ? (maxPt.ret - cachedRf) / maxPt.vol : 0;
     var maxVol = Math.max.apply(null, rows.map(function (r) { return r.vol; }).concat([15]));
     var calEndVol = Math.min(maxVol, maxPt.vol * 1.6);
@@ -690,7 +711,7 @@
       return { x: st.hist_vol_pct, y: st.exp_return_pct, meta: { name: m.name + ' (' + m.ticker.split('/')[0].trim() + ')', ret: st.exp_return_pct, vol: st.hist_vol_pct, sharpe: +((st.exp_return_pct - cachedRf) / Math.max(0.5, st.hist_vol_pct)).toFixed(2) } };
     });
 
-    var refPts = cachedRefStats.map(function (r) { return { x: r.vol, y: r.ret, meta: r }; });
+    var refPts = cachedRefStats.slice(0, 4).map(function (r) { return { x: r.vol, y: r.ret, meta: r }; });
     var selPt = rows[selectedPointIdx] || maxPt;
 
     if (efChart) { efChart.destroy(); efChart = null; }
@@ -725,7 +746,7 @@
             pointRadius: 0
           },
           {
-            label: '平台參考組合（4-3-2-1 / 60-40 / 均衡多元等）',
+            label: '本平台內置組合（宏觀類比最優 / 60-40 / 純美股 / 等權重）',
             data: refPts,
             backgroundColor: '#1D4ED8',
             borderColor: '#FFFFFF',
@@ -784,7 +805,7 @@
     efMode = mode;
     var rows = cachedFrontiers[mode] || [];
     var msIdx = rows.findIndex(function (r) { return r.isMaxSharpe; });
-    selectedPointIdx = msIdx >= 0 ? msIdx : 4;
+    selectedPointIdx = msIdx >= 0 ? msIdx : 1;
     var btnUnc = document.getElementById('th-ef-btn-unc');
     var btnGrd = document.getElementById('th-ef-btn-grd');
     if (btnUnc) btnUnc.classList.toggle('active', mode === 'unconstrained');
