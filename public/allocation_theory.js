@@ -1,67 +1,45 @@
 /* =========================================================================
    Tab 06: 資產配置理論與效率前緣 (Multi-Asset Allocation Theory & Efficient Frontier)
-   Based on "Smoother Ride, Same Destination: The Case for Multi-Asset Allocation"
-   (1992–2026 empirical data, Bloomberg / ABCI Research framework)
+   - Part 1: MPT Mathematical Proof & Interactive Correlation Floor Simulator
+   - Part 2: Live 9-ETF Efficient Frontier (Unconstrained & Guard-railed) computed
+             directly from public/data/market_macro_data.json (52-year dataset)
+   - Part 3: Live 6-Crisis Stress Test & 52-Year Rebalancing Backtest computed
+             directly from public/data/market_macro_data.json
    ========================================================================= */
 (function () {
   'use strict';
 
   var rendered = false;
+  var macroData = null;
   var corrChart = null;
   var efChart = null;
   var efMode = 'unconstrained';
   var selectedPointIdx = 4;
 
-  var FIXED_PORTFOLIOS = [
-    { id: 'A', name: 'A 4-3-2-1 基準組合',   ret: 6.9, vol: 6.9, sharpe: 0.61, highlight: true,  desc: '40% 標普500 · 30% 長債 · 20% 短債 · 10% 黃金' },
-    { id: 'B', name: 'B 傳統 60/40',         ret: 7.9, vol: 9.4, sharpe: 0.56, highlight: false, desc: '60% 標普500 · 40% 長債' },
-    { id: 'C', name: 'C 100% 純美股',        ret: 9.4, vol: 14.6, sharpe: 0.46, highlight: false, desc: '100% 標普500（年化算術均值 9.4%，CAGR 8.7%）' },
-    { id: 'D', name: 'D 均衡型',             ret: 7.6, vol: 8.2, sharpe: 0.61, highlight: false, desc: '50% 標普 · 25% 長債 · 10% 短債 · 15% 黃金' },
-    { id: 'E', name: 'E 防守型',             ret: 6.3, vol: 5.9, sharpe: 0.62, highlight: false, desc: '30% 標普 · 25% 長債 · 30% 短債 · 15% 黃金' },
-    { id: 'F', name: 'F 進取型',             ret: 10.0, vol: 12.9, sharpe: 0.58, highlight: false, desc: '60% 標普 · 20% 納指 · 5% 長債 · 5% 短債 · 10% 黃金' },
-    { id: 'G', name: 'G 科技傾向',           ret: 8.6, vol: 9.1, sharpe: 0.68, highlight: false, desc: '30% 標普 · 20% 納指 · 25% 長債 · 15% 短債 · 10% 黃金' },
-    { id: 'H', name: 'H 環球股票',           ret: 8.0, vol: 9.4, sharpe: 0.59, highlight: false, desc: '30% 標普 · 10% 納指 · 15% 新興 · 25% 長債 · 10% 短債 · 10% 黃金' },
-    { id: 'I', name: 'I 信用增強',           ret: 7.5, vol: 7.5, sharpe: 0.64, highlight: false, desc: '40% 標普 · 20% 長債 · 20% 高收益債 · 10% 短債 · 10% 黃金' },
-    { id: 'J', name: 'J 黃金增強',           ret: 7.4, vol: 7.6, sharpe: 0.62, highlight: false, desc: '40% 標普 · 20% 長債 · 15% 短債 · 25% 黃金' },
-    { id: 'K', name: 'K 短久期',             ret: 6.5, vol: 6.4, sharpe: 0.60, highlight: false, desc: '40% 標普 · 10% 長債 · 35% 短債 · 15% 黃金' },
-    { id: 'L', name: 'L 永久組合',           ret: 6.5, vol: 6.4, sharpe: 0.60, highlight: false, desc: '25% 標普 · 25% 長債 · 25% 短債 · 25% 黃金' },
-    { id: 'M', name: 'M 多元資產',           ret: 8.2, vol: 9.2, sharpe: 0.62, highlight: false, desc: '30% 標普 · 10% 納指 · 10% 新興 · 15% 長債 · 10% 短債 · 10% 高收益 · 15% 黃金' }
+  var LIVE_REF_PORTFOLIOS = [
+    { id: 'P4321', name: '4-3-2-1 全天候 (SPY/TLT/現金/GLD)', highlight: true,  w: { us_eq: 0.40, long_ust: 0.30, cash: 0.20, gold: 0.10 } },
+    { id: 'P6040', name: '傳統 60/40 (SPY/AGG)',              highlight: false, w: { us_eq: 0.60, ig_bond: 0.40 } },
+    { id: 'PEQ',   name: '100% 美股核心 (SPY/CSPX)',          highlight: false, w: { us_eq: 1.00 } },
+    { id: 'PBAL',  name: '均衡多元 ETF 組合 (8類資產)',       highlight: false, w: { us_eq: 0.25, us_tech: 0.10, intl_eq: 0.10, ig_bond: 0.20, long_ust: 0.10, hy_multi: 0.10, gold: 0.10, cash: 0.05 } },
+    { id: 'PDEF',  name: '防守收息組合 (債金現金為主)',       highlight: false, w: { us_eq: 0.15, intl_eq: 0.10, ig_bond: 0.30, long_ust: 0.10, hy_multi: 0.15, gold: 0.10, cash: 0.10 } }
   ];
 
-  var EF_UNCONSTRAINED = [
-    { pt: 'P1',  sp: 0, ndx: 4,  em: 0, tb: 79, ltt: 4,  hy: 10, gold: 3,  ret: 4.0,  vol: 1.7,  sharpe: 0.70 },
-    { pt: 'P2',  sp: 0, ndx: 7,  em: 0, tb: 59, ltt: 9,  hy: 18, gold: 7,  ret: 5.1,  vol: 3.3,  sharpe: 0.72 },
-    { pt: 'P3',  sp: 0, ndx: 11, em: 0, tb: 39, ltt: 14, hy: 26, gold: 10, ret: 6.3,  vol: 4.8,  sharpe: 0.73 },
-    { pt: 'P4',  sp: 0, ndx: 15, em: 0, tb: 20, ltt: 18, hy: 34, gold: 13, ret: 7.4,  vol: 6.4,  sharpe: 0.73 },
-    { pt: 'P5 ★',sp: 0, ndx: 19, em: 0, tb: 0,  ltt: 23, hy: 42, gold: 17, ret: 8.6,  vol: 8.0,  sharpe: 0.73, isMaxSharpe: true },
-    { pt: 'P6',  sp: 0, ndx: 31, em: 0, tb: 0,  ltt: 19, hy: 28, gold: 22, ret: 9.8,  vol: 9.8,  sharpe: 0.71 },
-    { pt: 'P7',  sp: 0, ndx: 44, em: 0, tb: 0,  ltt: 14, hy: 15, gold: 27, ret: 10.9, vol: 12.0, sharpe: 0.68 },
-    { pt: 'P8',  sp: 0, ndx: 57, em: 0, tb: 0,  ltt: 10, hy: 2,  gold: 32, ret: 12.1, vol: 14.3, sharpe: 0.65 },
-    { pt: 'P9',  sp: 0, ndx: 69, em: 0, tb: 0,  ltt: 0,  hy: 0,  gold: 31, ret: 13.2, vol: 16.8, sharpe: 0.62 },
-    { pt: 'P10', sp: 0, ndx: 84, em: 0, tb: 0,  ltt: 0,  hy: 0,  gold: 16, ret: 14.4, vol: 19.7, sharpe: 0.59 }
-  ];
+  var GUARD_BOUNDS = {
+    us_eq:    [0.15, 0.50],
+    us_tech:  [0.00, 0.20],
+    intl_eq:  [0.00, 0.20],
+    ig_bond:  [0.05, 0.35],
+    long_ust: [0.00, 0.25],
+    hy_multi: [0.00, 0.20],
+    gold:     [0.05, 0.25],
+    reits:    [0.00, 0.15],
+    cash:     [0.05, 0.30]
+  };
 
-  var EF_GUARDRAILED = [
-    { pt: 'B1',  sp: 25, ndx: 5,  em: 0, tb: 40, ltt: 17, hy: 4,  gold: 9,  ret: 6.2, vol: 5.5,  sharpe: 0.63 },
-    { pt: 'B2',  sp: 20, ndx: 10, em: 0, tb: 39, ltt: 15, hy: 5,  gold: 11, ret: 6.6, vol: 5.9,  sharpe: 0.65 },
-    { pt: 'B3',  sp: 20, ndx: 10, em: 0, tb: 30, ltt: 17, hy: 11, gold: 12, ret: 7.0, vol: 6.4,  sharpe: 0.67 },
-    { pt: 'B4',  sp: 20, ndx: 10, em: 0, tb: 20, ltt: 19, hy: 17, gold: 13, ret: 7.4, vol: 6.9,  sharpe: 0.68 },
-    { pt: 'B5',  sp: 20, ndx: 10, em: 0, tb: 11, ltt: 21, hy: 23, gold: 15, ret: 7.8, vol: 7.4,  sharpe: 0.69 },
-    { pt: 'B6 ★',sp: 20, ndx: 12, em: 0, tb: 5,  ltt: 22, hy: 25, gold: 17, ret: 8.2, vol: 7.9,  sharpe: 0.69, isMaxSharpe: true },
-    { pt: 'B7',  sp: 20, ndx: 16, em: 0, tb: 5,  ltt: 20, hy: 21, gold: 18, ret: 8.6, vol: 8.5,  sharpe: 0.69 },
-    { pt: 'B8',  sp: 20, ndx: 20, em: 0, tb: 5,  ltt: 18, hy: 17, gold: 20, ret: 9.0, vol: 9.2,  sharpe: 0.68 },
-    { pt: 'B9',  sp: 20, ndx: 25, em: 0, tb: 5,  ltt: 17, hy: 12, gold: 22, ret: 9.4, vol: 9.9,  sharpe: 0.67 },
-    { pt: 'B10', sp: 21, ndx: 25, em: 0, tb: 5,  ltt: 0,  hy: 19, gold: 30, ret: 9.8, vol: 10.8, sharpe: 0.65 }
-  ];
-
-  var CRISES = [
-    { name: '2000–02 科網泡沫爆破', eq: '-46.3%', p6040: '-20.4%', hy: '-14.9%', p4321: '-10.0%' },
-    { name: '2007–09 環球金融海嘯', eq: '-52.6%', p6040: '-27.6%', hy: '-22.7%', p4321: '-16.2%' },
-    { name: '2011 歐洲主權債務危機', eq: '-17.0%', p6040: '-0.4%',  hy: '-2.8%',  p4321: '+1.0%'  },
-    { name: '2020 新冠疫情衝擊',     eq: '-20.0%', p6040: '-3.6%',  hy: '-5.9%',  p4321: '-1.2%'  },
-    { name: '2022 股債雙殺（通脹加息）', eq: '-24.8%', p6040: '-26.4%', hy: '-19.5%', p4321: '-19.4%' },
-    { name: '2025 關稅衝擊',         eq: '-7.8%',  p6040: '-3.5%',  hy: '-0.7%',  p4321: '-0.2%'  }
-  ];
+  var SHORT_LABELS = {
+    us_eq: '美股', us_tech: '科技', intl_eq: '港/國際', ig_bond: '投級債',
+    long_ust: '長債', hy_multi: '高收益', gold: '黃金', reits: 'REITs', cash: '貨幣'
+  };
 
   function injectStyles() {
     if (document.getElementById('theory-scoped-css')) return;
@@ -79,12 +57,13 @@
       '#panel-theory .th-quote .th-q-who{font-size:.82rem;font-weight:700;color:var(--accent-gold)}',
       '#panel-theory .th-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:24px}',
       '#panel-theory .th-kpi{background:#FFFFFF;border:1px solid var(--border-hairline);border-radius:10px;padding:16px 18px;box-shadow:var(--shadow-xs)}',
-      '#panel-theory .th-kpi-val{font-family:var(--font-sans);font-size:1.6rem;font-weight:800;color:var(--accent-blue);line-height:1.2;margin-bottom:6px}',
+      '#panel-theory .th-kpi-val{font-family:var(--font-sans);font-size:1.55rem;font-weight:800;color:var(--accent-blue);line-height:1.2;margin-bottom:6px}',
       '#panel-theory .th-kpi-lbl{font-size:.84rem;font-weight:700;color:var(--ink-primary);margin-bottom:4px}',
       '#panel-theory .th-kpi-sub{font-size:.78rem;color:var(--ink-muted);line-height:1.45}',
       '#panel-theory .th-card{background:#FFFFFF;border:1px solid var(--border-hairline);border-radius:12px;padding:22px 24px;margin-bottom:22px;box-shadow:var(--shadow-xs)}',
-      '#panel-theory .th-sec-title{font-family:var(--font-serif);font-size:1.22rem;color:var(--ink-primary);margin:0 0 6px;display:flex;align-items:center;gap:10px}',
+      '#panel-theory .th-sec-title{font-family:var(--font-serif);font-size:1.22rem;color:var(--ink-primary);margin:0 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
       '#panel-theory .th-sec-badge{display:inline-flex;align-items:center;justify-content:center;background:var(--bg-navy);color:#D6B26E;font-family:var(--font-sans);font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.05em}',
+      '#panel-theory .th-live-pill{display:inline-flex;align-items:center;gap:5px;background:#ECFDF5;color:#0F766E;border:1px solid #A7F3D0;font-family:var(--font-sans);font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:999px}',
       '#panel-theory .th-sec-sub{margin:0 0 18px;color:var(--ink-muted);font-size:.86rem;line-height:1.55}',
       '#panel-theory .th-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px;align-items:start}',
       '#panel-theory .th-step{background:var(--bg-subtle);border:1px solid var(--border-hairline);border-radius:8px;padding:13px 15px;margin-bottom:10px}',
@@ -102,7 +81,7 @@
       '#panel-theory .th-sim-stat strong{display:block;font-size:1.05rem;color:var(--accent-blue);font-family:"JetBrains Mono",monospace}',
       '#panel-theory .th-sim-stat span{font-size:.73rem;color:var(--ink-muted)}',
       '#panel-theory .th-chart-wrap{position:relative;height:310px;width:100%}',
-      '#panel-theory .th-ef-chart-wrap{position:relative;height:380px;width:100%}',
+      '#panel-theory .th-ef-chart-wrap{position:relative;height:390px;width:100%}',
       '#panel-theory .th-tabs{display:inline-flex;background:var(--bg-subtle);border:1px solid var(--border-hairline);border-radius:8px;padding:3px;gap:4px;margin-bottom:14px}',
       '#panel-theory .th-tab-btn{border:0;background:transparent;padding:7px 14px;border-radius:6px;font-size:.82rem;font-weight:600;color:var(--ink-secondary);cursor:pointer;transition:all .15s}',
       '#panel-theory .th-tab-btn.active{background:var(--bg-navy);color:#fff}',
@@ -111,10 +90,10 @@
       '#panel-theory .th-concept h4{margin:0 0 6px;font-size:.88rem;color:var(--ink-primary)}',
       '#panel-theory .th-concept p{margin:0;font-size:.8rem;color:var(--ink-secondary);line-height:1.55}',
       '#panel-theory .th-table-wrap{overflow-x:auto}',
-      '#panel-theory table.th-tbl{width:100%;border-collapse:collapse;font-size:.8rem}',
-      '#panel-theory table.th-tbl th{background:#F1EFEA;color:var(--ink-primary);font-weight:700;text-align:right;padding:8px 9px;border-bottom:2px solid var(--border-strong);white-space:nowrap}',
+      '#panel-theory table.th-tbl{width:100%;border-collapse:collapse;font-size:.78rem}',
+      '#panel-theory table.th-tbl th{background:#F1EFEA;color:var(--ink-primary);font-weight:700;text-align:right;padding:7px 7px;border-bottom:2px solid var(--border-strong);white-space:nowrap}',
       '#panel-theory table.th-tbl th:first-child,#panel-theory table.th-tbl td:first-child{text-align:left}',
-      '#panel-theory table.th-tbl td{padding:7px 9px;border-bottom:1px solid var(--border-hairline);text-align:right;font-family:"JetBrains Mono",monospace;color:var(--ink-secondary);white-space:nowrap}',
+      '#panel-theory table.th-tbl td{padding:6px 7px;border-bottom:1px solid var(--border-hairline);text-align:right;font-family:"JetBrains Mono",monospace;color:var(--ink-secondary);white-space:nowrap}',
       '#panel-theory table.th-tbl tr.th-ef-row{cursor:pointer;transition:background .12s}',
       '#panel-theory table.th-tbl tr.th-ef-row:hover{background:#F8F6F0}',
       '#panel-theory table.th-tbl tr.th-ef-row.selected{background:#E8F0FE;font-weight:700}',
@@ -129,12 +108,185 @@
     document.head.appendChild(s);
   }
 
+  function portStatsFromCov(wArr, muArr, cov, rf) {
+    var n = wArr.length, ret = 0, vari = 0;
+    for (var i = 0; i < n; i++) {
+      ret += wArr[i] * muArr[i];
+      for (var j = 0; j < n; j++) vari += wArr[i] * wArr[j] * cov[i][j];
+    }
+    var vol = Math.sqrt(Math.max(0, vari)) * 100;
+    var retPct = ret * 100;
+    var sharpe = vol > 0.001 ? (retPct - rf) / vol : 0;
+    return { ret: +retPct.toFixed(2), vol: +vol.toFixed(2), sharpe: +sharpe.toFixed(2) };
+  }
+
+  function projectBoundedSimplex(v, lb, ub) {
+    var n = v.length, lo = -10, hi = 10;
+    for (var it = 0; it < 50; it++) {
+      var mid = 0.5 * (lo + hi), sum = 0;
+      for (var i = 0; i < n; i++) {
+        var val = v[i] - mid;
+        if (val < lb[i]) val = lb[i];
+        if (val > ub[i]) val = ub[i];
+        sum += val;
+      }
+      if (sum > 1) lo = mid; else hi = mid;
+    }
+    var lam = 0.5 * (lo + hi), out = new Array(n);
+    for (var j = 0; j < n; j++) {
+      var x = v[j] - lam;
+      out[j] = x < lb[j] ? lb[j] : (x > ub[j] ? ub[j] : x);
+    }
+    return out;
+  }
+
+  function solveMeanVariance(muArr, cov, lb, ub, riskAversion) {
+    var n = muArr.length, w = new Array(n), sumLb = 0;
+    for (var i = 0; i < n; i++) { w[i] = lb[i]; sumLb += lb[i]; }
+    var rem = Math.max(0, 1 - sumLb);
+    for (var k = 0; k < n; k++) w[k] += rem / n;
+    w = projectBoundedSimplex(w, lb, ub);
+
+    var step = 0.45;
+    for (var iter = 0; iter < 600; iter++) {
+      var grad = new Array(n);
+      for (var r = 0; r < n; r++) {
+        var g = -riskAversion * muArr[r];
+        for (var c = 0; c < n; c++) g += cov[r][c] * w[c];
+        grad[r] = g;
+      }
+      var next = new Array(n);
+      for (var m = 0; m < n; m++) next[m] = w[m] - step * grad[m];
+      w = projectBoundedSimplex(next, lb, ub);
+      if (iter === 250) step = 0.18;
+      if (iter === 450) step = 0.06;
+    }
+    return w;
+  }
+
+  function buildFrontierPoints(keys, muArr, cov, rf, guarded) {
+    var lb = keys.map(function (k) { return guarded ? GUARD_BOUNDS[k][0] : 0; });
+    var ub = keys.map(function (k) { return guarded ? GUARD_BOUNDS[k][1] : 1; });
+
+    var lambdas = [0.0, 0.004, 0.008, 0.014, 0.022, 0.035, 0.05, 0.075, 0.10, 0.14, 0.19, 0.25, 0.33, 0.43, 0.56, 0.72, 0.92, 1.15, 1.45, 1.85, 2.40, 3.20, 4.50, 7.0, 14.0];
+    var rawPts = lambdas.map(function (lam) {
+      var w = solveMeanVariance(muArr, cov, lb, ub, lam);
+      var st = portStatsFromCov(w, muArr, cov, rf);
+      return { w: w, ret: st.ret, vol: st.vol, sharpe: st.sharpe };
+    });
+
+    rawPts.sort(function (a, b) { return a.vol - b.vol; });
+    var minV = rawPts[0].vol, maxV = rawPts[rawPts.length - 1].vol;
+    var picked = [], usedIdx = {};
+    for (var p = 0; p < 10; p++) {
+      var targetV = minV + (maxV - minV) * (p / 9);
+      var bestI = 0, bestD = 1e9;
+      for (var q = 0; q < rawPts.length; q++) {
+        var d = Math.abs(rawPts[q].vol - targetV);
+        if (d < bestD && !usedIdx[q]) { bestD = d; bestI = q; }
+      }
+      usedIdx[bestI] = true;
+      picked.push(rawPts[bestI]);
+    }
+    picked.sort(function (a, b) { return a.vol - b.vol; });
+
+    var maxShIdx = 0;
+    for (var s = 1; s < picked.length; s++) {
+      if (picked[s].sharpe > picked[maxShIdx].sharpe) maxShIdx = s;
+    }
+
+    var prefix = guarded ? 'B' : 'P';
+    return picked.map(function (pt, idx) {
+      var wObj = {};
+      keys.forEach(function (k, ki) { wObj[k] = Math.round(pt.w[ki] * 100); });
+      return {
+        pt: prefix + (idx + 1) + (idx === maxShIdx ? ' ★' : ''),
+        isMaxSharpe: idx === maxShIdx,
+        weights: wObj,
+        ret: pt.ret,
+        vol: pt.vol,
+        sharpe: pt.sharpe
+      };
+    });
+  }
+
+  function backtestPortfolio(months, returnsMap, weightsMap, rebalFreq, costBps) {
+    var keys = Object.keys(weightsMap).filter(function (k) { return weightsMap[k] > 0 && returnsMap[k]; });
+    var n = months.length, nav = 1.0, peak = 1.0, maxDD = 0;
+    var vals = {};
+    keys.forEach(function (k) { vals[k] = weightsMap[k]; });
+    var mRets = [], totalTurnover = 0, costRate = (costBps || 0) / 10000;
+
+    for (var t = 0; t < n; t++) {
+      var prevNav = nav, newNav = 0;
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        vals[k] = vals[k] * (1 + (returnsMap[k][t] || 0));
+        newNav += vals[k];
+      }
+      var mm = parseInt(months[t].slice(5, 7), 10);
+      var shouldRebal = (rebalFreq === 12 && mm === 12) || (rebalFreq === 3 && (mm % 3 === 0)) || (rebalFreq === 1);
+      if (shouldRebal && newNav > 0) {
+        var oneWay = 0;
+        for (var j = 0; j < keys.length; j++) {
+          var kj = keys[j];
+          oneWay += Math.abs(vals[kj] / newNav - weightsMap[kj]) * 0.5;
+        }
+        totalTurnover += oneWay;
+        newNav *= (1 - oneWay * costRate);
+        for (var u = 0; u < keys.length; u++) vals[keys[u]] = newNav * weightsMap[keys[u]];
+      }
+      nav = newNav;
+      mRets.push(prevNav > 0 ? (nav / prevNav - 1) : 0);
+      if (nav > peak) peak = nav;
+      var dd = peak > 0 ? (nav / peak - 1) : 0;
+      if (dd < maxDD) maxDD = dd;
+    }
+
+    var yrs = n / 12;
+    var cagr = (Math.pow(nav, 1 / yrs) - 1) * 100;
+    var meanM = mRets.reduce(function (a, b) { return a + b; }, 0) / n;
+    var varM = mRets.reduce(function (a, b) { return a + (b - meanM) * (b - meanM); }, 0) / (n - 1);
+    var vol = Math.sqrt(varM * 12) * 100;
+    var cashRets = returnsMap.cash || [];
+    var rfAnn = cashRets.length ? (cashRets.reduce(function (a, b) { return a + b; }, 0) / cashRets.length) * 12 * 100 : 4.1;
+    var sharpe = vol > 0 ? (cagr - rfAnn) / vol : 0;
+
+    return { cagr: +cagr.toFixed(2), vol: +vol.toFixed(2), sharpe: +sharpe.toFixed(2), maxDD: +(maxDD * 100).toFixed(1), turnoverYr: +(totalTurnover / yrs * 100).toFixed(1) };
+  }
+
+  function computeWindowReturn(months, returnsMap, weightsMap, startYm, endYm) {
+    var keys = Object.keys(weightsMap).filter(function (k) { return weightsMap[k] > 0 && returnsMap[k]; });
+    var vals = {};
+    keys.forEach(function (k) { vals[k] = weightsMap[k]; });
+    var nav = 1.0, active = false;
+    for (var t = 0; t < months.length; t++) {
+      var ym = months[t];
+      if (ym >= startYm && ym <= endYm) {
+        active = true;
+        var sum = 0;
+        for (var i = 0; i < keys.length; i++) {
+          var k = keys[i];
+          vals[k] *= (1 + (returnsMap[k][t] || 0));
+          sum += vals[k];
+        }
+        nav = sum;
+      }
+    }
+    return active ? +((nav - 1) * 100).toFixed(1) : null;
+  }
+
+  function fmtPct(v) {
+    if (v == null || isNaN(v)) return '—';
+    return (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+  }
+
   function buildHTML() {
     return '' +
       '<div class="th-hero">' +
         '<div class="th-eyebrow">MULTI-ASSET ALLOCATION RESEARCH · 投資者教育專頁</div>' +
         '<h2>更平穩的旅程，相同的終點：多元資產配置理論與效率前緣</h2>' +
-        '<p>為何機構投資者從不把資金押注在單一市場？本頁以諾貝爾經濟學獎現代投資組合理論（MPT）為基礎，配合 1992–2026 年長達 34 年跨週期實證數據，為投資者直觀拆解<strong>分散投資的數學原理</strong>、<strong>相關性地板</strong>以及<strong>效率前緣曲線（Efficient Frontier）</strong>的實戰意義。</p>' +
+        '<p>為何機構投資者從不把資金押注在單一市場？本頁以諾貝爾經濟學獎現代投資組合理論（MPT）為基礎，<strong>直接連結本平台內置的 9 大 ETF 資產類別與 52 年（1975–2026）真實月度數據</strong>，為投資者直觀拆解<strong>分散投資的數學原理</strong>、<strong>效率前緣曲線</strong>及<strong>六大歷史危機實戰檢驗</strong>。</p>' +
       '</div>' +
 
       '<div class="th-quotes">' +
@@ -150,27 +302,8 @@
         '</div>' +
       '</div>' +
 
-      '<div class="th-kpis">' +
-        '<div class="th-kpi">' +
-          '<div class="th-kpi-val">80% / 47%</div>' +
-          '<div class="th-kpi-lbl">以不足一半波動，換取八成股市回報</div>' +
-          '<div class="th-kpi-sub">1992–2026 年，4-3-2-1 組合年化回報 6.9%（標普500 的 80%），波動率僅 6.9%（純美股 14.6% 的 47%）。</div>' +
-        '</div>' +
-        '<div class="th-kpi">' +
-          '<div class="th-kpi-val" style="color:var(--accent-jade)">0%</div>' +
-          '<div class="th-kpi-lbl">任何 5 年滾動持有期零虧損</div>' +
-          '<div class="th-kpi-sub">過去 34 年中，4-3-2-1 組合在任何連續 5 年均錄得正回報；同期 100% 純美股有 23% 機率虧損。</div>' +
-        '</div>' +
-        '<div class="th-kpi">' +
-          '<div class="th-kpi-val" style="color:var(--accent-gold)">0.77</div>' +
-          '<div class="th-kpi-lbl">最大夏普比率較純美股高出 67%</div>' +
-          '<div class="th-kpi-sub">多元優化組合大幅提升每單位風險回報（標普500 夏普僅 0.46，4-3-2-1 達 0.61）。</div>' +
-        '</div>' +
-        '<div class="th-kpi">' +
-          '<div class="th-kpi-val" style="color:var(--ink-primary)">21 vs 49 個月</div>' +
-          '<div class="th-kpi-lbl">最差股災後收復失地速度快逾一倍</div>' +
-          '<div class="th-kpi-sub">4-3-2-1 最深回撤 −19.4%（21 個月修復）；100% 美股最深回撤 −52.6%（長達 49 個月）。</div>' +
-        '</div>' +
+      '<div class="th-kpis" id="th-live-kpis">' +
+        '<div class="th-kpi"><div class="th-kpi-val">載入中…</div><div class="th-kpi-lbl">正在讀取平台內置 52 年 ETF 數據</div><div class="th-kpi-sub">data/market_macro_data.json</div></div>' +
       '</div>' +
 
       '<div class="th-card">' +
@@ -190,12 +323,11 @@
               '<p>只要相關系數 <strong>ρ &lt; 1</strong>，上述差額必定為正，即 <strong>σ(P) &lt; w₁σ₁ + w₂σ₂</strong>。相關性越低（甚至為負），波動互相抵銷的「免費午餐」就越大。</p>' +
             '</div>' +
             '<div class="th-step">' +
-              '<div class="th-step-h">3. 1992–2026 實證數據驗證</div>' +
-              '<p>• <strong>50% 標普500 + 50% 長期美債</strong>：加權平均波動率 12.7% → 實際組合波動率僅 <strong>8.9%</strong>（實測 ρ = −0.05）。<br/>' +
-              '• <strong>4-3-2-1 基準組合</strong>（40% 標普 / 30% 長債 / 20% 短債 / 10% 黃金）：加權平均波動率 10.8% → 實際僅 <strong>6.9%</strong>，<strong>風險比各部分平均直降 36%</strong>。</p>' +
+              '<div class="th-step-h">3. 本平台內置 ETF 數據實證</div>' +
+              '<p id="th-part1-proof">正在根據平台內置 9 大 ETF 協方差矩陣計算實際風險降幅…</p>' +
             '</div>' +
             '<div class="th-callout">' +
-              '<strong>實戰陷阱 — 危機中的「相關性趨同」：</strong> 並非隨便買很多隻股票就能分散風險。1992–2026 實證顯示，在市場危機月份，標普500 與新興市場相關性由 0.58 急升至 <strong>0.74</strong>，與高收益債由 0.53 升至 <strong>0.68</strong>；真正能在危機中保持獨立的避險來源是<strong>黃金（平靜 +0.08 → 危機 −0.03）</strong>、<strong>短期美債</strong>，以及通縮型危機中的<strong>長期美債</strong>。' +
+              '<strong>實戰重點 — 避免「偽分散」：</strong> 只買多隻同類型股票（例如美股＋科技股＋國際股），在危機中相關性會急升；真正有效壓低相關性地板的關鍵，是同時配置與股市低相關的<strong>投資級債（AGG）</strong>、<strong>美國長債（TLT）</strong>、<strong>實物黃金（GLD / 2840.HK）</strong>及<strong>貨幣基金（3096.HK）</strong>。' +
             '</div>' +
           '</div>' +
 
@@ -225,36 +357,36 @@
       '</div>' +
 
       '<div class="th-card">' +
-        '<h3 class="th-sec-title"><span class="th-sec-badge">PART 02</span> 效率前緣曲線（Efficient Frontier）：尋找最優風險回報邊界</h3>' +
-        '<p class="th-sec-sub">在給定一組可投資資產（標普500、納指100、新興市場、短期美債、長期美債、高收益債、黃金）後，現代投資組合理論可以計算出所有可行組合的「上邊界」——即效率前緣。</p>' +
+        '<h3 class="th-sec-title"><span class="th-sec-badge">PART 02</span> 效率前緣曲線（Efficient Frontier）<span class="th-live-pill">● 實時連結平台內置 9 大 ETF 數據</span></h3>' +
+        '<p class="th-sec-sub">直接以本平台內置的 <strong>9 大 ETF 資產類別</strong>（美股核心 SPY/CSPX、美股科技 EQQQ、港股/國際 2800.HK/EFA、投資級債 AGG、美國長債 TLT、高收益 HYG、黃金 GLD/2840.HK、REITs VNQ、貨幣基金 3096.HK）及其真實協方差矩陣，即時運算效率前緣與最優配置。</p>' +
 
         '<div class="th-concepts">' +
           '<div class="th-concept">' +
             '<h4>① 甚麼是效率前緣？</h4>' +
-            '<p>曲線上每一點，都代表<strong>「在該波動率水平下，所能獲得的最高預期回報」</strong>（亦即「在該預期回報下，最低的風險」）。任何落在曲線下方的固定組合（如 100% 純美股或 60/40），都存在更佳配置。</p>' +
+            '<p>曲線上每一點，都代表<strong>「在該波動率水平下，透過組合這 9 類 ETF 所能達到的最高預期回報」</strong>。任何落在曲線下方的單一 ETF 或傳統固定組合，都可透過優化權重改善性價比。</p>' +
           '</div>' +
           '<div class="th-concept">' +
             '<h4>② 最大夏普切線組合（Max Sharpe ★）</h4>' +
-            '<p>從無風險利率（短期美債 2.8%）出發畫一條<strong>資本配置線（CAL）</strong>與效率前緣相切，切點即為<strong>性價比最高</strong>的投資組合——每承擔 1% 波動所換取的超額回報最高。</p>' +
+            '<p>從本平台貨幣基金無風險利率出發畫一條<strong>資本配置線（CAL）</strong>與效率前緣相切，切點即為<strong>每承擔 1% 波動換取最高超額回報</strong>的黃金配置。</p>' +
           '</div>' +
           '<div class="th-concept">' +
             '<h4>③ 為何實戰需加「護欄約束（Guard-rails）」？</h4>' +
-            '<p>純數學無約束優化容易極端集中（例如高收益債 42%、標普500 佔 0%）。加入機構上下限護欄（標普 20–65%、納指 ≤25%、黃金 5–30% 等）後，組合更穩健且具可投資性。</p>' +
+            '<p>純數學無約束優化往往過度集中於少數資產；加入機構上下限護欄（美股核心 15–50%、投級債 5–35%、黃金 5–25%、短債 5–30% 等）後，組合更貼合真實客戶配置。</p>' +
           '</div>' +
         '</div>' +
 
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px">' +
           '<div class="th-tabs">' +
-            '<button type="button" class="th-tab-btn active" id="th-ef-btn-unc">無約束效率前緣（P1–P10）</button>' +
-            '<button type="button" class="th-tab-btn" id="th-ef-btn-grd">實戰護欄前緣（B1–B10）</button>' +
+            '<button type="button" class="th-tab-btn active" id="th-ef-btn-unc">無約束 9-ETF 前緣（P1–P10）</button>' +
+            '<button type="button" class="th-tab-btn" id="th-ef-btn-grd">實戰護欄 9-ETF 前緣（B1–B10）</button>' +
           '</div>' +
-          '<div style="font-size:.78rem;color:var(--ink-muted)">提示：點擊右側表格任意組合點，即可即時檢視其 7 大資產權重結構</div>' +
+          '<div style="font-size:.78rem;color:var(--ink-muted)">提示：點擊右側表格任意前緣點，即顯示對應 9 大 ETF 權重與代碼</div>' +
         '</div>' +
 
         '<div class="th-grid-2">' +
           '<div>' +
             '<div class="th-ef-chart-wrap"><canvas id="th-ef-chart"></canvas></div>' +
-            '<p class="th-foot" id="th-ef-caption">1992–2026 年 7 資產無約束只做多（Long-only）效率前緣；無風險利率 = 短期美債 2.8%。可見所有傳統固定組合（A–M）均位於效率前緣曲線下方。</p>' +
+            '<p class="th-foot" id="th-ef-caption">正在載入平台內置 9 大 ETF 協方差矩陣與預期回報…</p>' +
           '</div>' +
           '<div>' +
             '<div id="th-selected-card" class="th-ctrl-box" style="margin-bottom:12px"></div>' +
@@ -266,41 +398,26 @@
       '</div>' +
 
       '<div class="th-card">' +
-        '<h3 class="th-sec-title"><span class="th-sec-badge">PART 03</span> 歷史危機實戰檢驗與再平衡紀律</h3>' +
-        '<p class="th-sec-sub">理論必須經得起真實股災考驗。以下對比 2000 年以來六大市場危機中不同配置的最大回撤，以及紀律再平衡的長期複利價值。</p>' +
+        '<h3 class="th-sec-title"><span class="th-sec-badge">PART 03</span> 52 年六大歷史危機實戰檢驗與再平衡紀律<span class="th-live-pill">● 實時回測 1975–2026 平台數據</span></h3>' +
+        '<p class="th-sec-sub">直接調用本平台內置的 <strong>1975–2026 年（624 個月）ETF 基準月度回報序列</strong>與 <strong>6 大歷史危機窗口</strong>，實時計算不同 ETF 配置組合在真實危機中的抗跌能力與再平衡效果。</p>' +
         '<div class="th-grid-2">' +
           '<div class="th-table-wrap">' +
-            '<table class="th-tbl">' +
-              '<thead><tr><th>重大市場危機（峰谷區間）</th><th>100% 純美股</th><th>傳統 60/40</th><th>信用增強</th><th>4-3-2-1 基準</th></tr></thead>' +
-              '<tbody>' +
-                CRISES.map(function (c) {
-                  return '<tr><td><strong>' + c.name + '</strong></td>' +
-                    '<td class="th-neg">' + c.eq + '</td>' +
-                    '<td>' + c.p6040 + '</td>' +
-                    '<td>' + c.hy + '</td>' +
-                    '<td class="' + (c.p4321.indexOf('+') === 0 ? 'th-pos' : '') + '"><strong>' + c.p4321 + '</strong></td></tr>';
-                }).join('') +
-                '<tr style="background:#F8F6F0"><td><strong>最差回撤修復時間（月）</strong></td><td class="th-neg">49 個月</td><td>19 個月</td><td>9 個月</td><td class="th-pos">21 個月</td></tr>' +
-              '</tbody>' +
-            '</table>' +
+            '<table class="th-tbl" id="th-crisis-table"><thead><tr><th>載入中…</th></tr></thead></table>' +
           '</div>' +
           '<div>' +
             '<div class="th-step">' +
-              '<div class="th-step-h">為何「每年一次再平衡」已經足夠？</div>' +
-              '<p>1992–2026 年 4-3-2-1 實證（計入單邊 10 bps 交易成本）：<br/>' +
-              '• <strong>每年 12 月底再平衡</strong>：年化回報 <strong>6.94%</strong>、波動率 <strong>6.9%</strong>、夏普 <strong>0.61</strong>、最大回撤 −19.4%，年換手率僅 4.1%。<br/>' +
-              '• <strong>從不再平衡（Buy &amp; Hold）</strong>：股市權重隨牛市膨脹，波動率升至 <strong>8.1%</strong>、夏普跌至 <strong>0.54</strong>、最大回撤擴大至 <strong>−23.7%</strong>。<br/>' +
-              '• <strong>每季／每月再平衡</strong>：回報與夏普並無顯著優勢，但換手率飆升至 8%–12.6%。</p>' +
+              '<div class="th-step-h">平台內置 52 年（1975–2026）再平衡頻率實測（4-3-2-1 組合，計入 10 bps 成本）</div>' +
+              '<div class="th-table-wrap" style="margin-top:8px"><table class="th-tbl" id="th-rebal-table"></table></div>' +
             '</div>' +
             '<div class="th-callout">' +
               '<strong>給投資者的三條實戰鐵律：</strong><br/>' +
-              '1. <strong>先定資產配置，再選個股/ETF</strong>：跨資產低相關性是降低組合回撤的第一引擎。<br/>' +
-              '2. <strong>配置真正的避險緩衝</strong>：黃金與短期美債在 2022 年股債雙殺中證明其不可替代性。<br/>' +
-              '3. <strong>用紀律取代擇時</strong>：每年底一次或權重偏離 ±10% 時觸發再平衡，自動落實「高沽低買」。' +
+              '1. <strong>先定跨資產配置，再選 ETF</strong>：多元配置是壓低最大回撤、縮短修復期的核心引擎。<br/>' +
+              '2. <strong>保留真正低相關避險資產</strong>：黃金（GLD / 2840.HK）與貨幣基金（3096.HK）在 1979 滯脹及 2022 股債雙殺中均展現關鍵保護。<br/>' +
+              '3. <strong>以年度紀律取代主觀擇時</strong>：每年 12 月底再平衡一次，即可在極低換手率下控制波動並提升夏普比率。' +
             '</div>' +
           '</div>' +
         '</div>' +
-        '<p class="th-foot">資料來源：Bloomberg 月度數據（1992 年 1 月 – 2026 年 10 月，美元計價，扣除 10 bps 單邊再平衡交易成本，股票指數為價格指數）；僅供投資者教育及研究參考，過往回測不代表未來表現。</p>' +
+        '<p class="th-foot" id="th-part3-foot">資料來源：本平台內置 data/market_macro_data.json（FRED / Yahoo Finance / 1975 年起歷史基準月度序列）；所有前緣點、危機區間回報及再平衡指標均由瀏覽器即時運算，與平台其他分頁數據完全一致。</p>' +
       '</div>';
   }
 
@@ -308,8 +425,7 @@
     var ctx = document.getElementById('th-corr-chart');
     if (!ctx || typeof Chart === 'undefined') return;
 
-    var labels = [];
-    var s0 = [], s03 = [], s07 = [], sUser = [];
+    var labels = [], s0 = [], s03 = [], s07 = [], sUser = [];
     for (var n = 1; n <= 20; n++) {
       labels.push(n);
       s0.push(+(Math.sqrt(1 / n) * 100).toFixed(1));
@@ -343,16 +459,7 @@
           { label: '理想無相關 (ρ = 0.0)', data: s0, borderColor: '#1D4ED8', backgroundColor: 'transparent', borderWidth: 2.2, pointRadius: 0, tension: 0.25 },
           { label: '低相關 (ρ = 0.3)',     data: s03, borderColor: '#64748B', backgroundColor: 'transparent', borderWidth: 2, borderDash: [4, 4], pointRadius: 0, tension: 0.25 },
           { label: '危機高相關 (ρ = 0.7)', data: s07, borderColor: '#B42318', backgroundColor: 'transparent', borderWidth: 2, pointRadius: 0, tension: 0.25 },
-          {
-            label: '你的設定 (ρ = ' + userRho.toFixed(2) + ')',
-            data: sUser,
-            borderColor: '#9A7432',
-            backgroundColor: '#9A7432',
-            borderWidth: 3,
-            pointRadius: labels.map(function (x) { return x === userN ? 6 : 0; }),
-            pointHoverRadius: 6,
-            tension: 0.25
-          }
+          { label: '你的設定 (ρ = ' + userRho.toFixed(2) + ')', data: sUser, borderColor: '#9A7432', backgroundColor: '#9A7432', borderWidth: 3, pointRadius: labels.map(function (x) { return x === userN ? 6 : 0; }), pointHoverRadius: 6, tension: 0.25 }
         ]
       },
       options: {
@@ -375,30 +482,155 @@
     });
   }
 
+  var cachedFrontiers = { unconstrained: [], guardrailed: [] };
+  var cachedRefStats = [];
+  var cachedRf = 4.12;
+
+  function populateFromLiveData(d) {
+    macroData = d;
+    var keys = d.asset_keys || [];
+    var stats = (d.asset_stats && d.asset_stats.assets) || {};
+    var cov = (d.asset_stats && d.asset_stats.cov_matrix) || [];
+    var months = (d.history && d.history.months) || [];
+    var returnsMap = (d.history && d.history.returns) || {};
+
+    var muArr = keys.map(function (k) { return ((stats[k] && stats[k].exp_return_pct) || 5.0) / 100.0; });
+    cachedRf = (stats.cash && stats.cash.exp_return_pct) || 4.12;
+
+    cachedFrontiers.unconstrained = buildFrontierPoints(keys, muArr, cov, cachedRf, false);
+    cachedFrontiers.guardrailed = buildFrontierPoints(keys, muArr, cov, cachedRf, true);
+
+    cachedRefStats = LIVE_REF_PORTFOLIOS.map(function (rp) {
+      var wArr = keys.map(function (k) { return rp.w[k] || 0; });
+      var cma = portStatsFromCov(wArr, muArr, cov, cachedRf);
+      var bt = backtestPortfolio(months, returnsMap, rp.w, 12, 10);
+      return { id: rp.id, name: rp.name, highlight: rp.highlight, w: rp.w, ret: cma.ret, vol: cma.vol, sharpe: cma.sharpe, bt: bt };
+    });
+
+    var r4321 = cachedRefStats[0];
+    var rEq = cachedRefStats[2];
+    var maxUnc = cachedFrontiers.unconstrained.find(function (x) { return x.isMaxSharpe; }) || cachedFrontiers.unconstrained[4];
+    var kpiEl = document.getElementById('th-live-kpis');
+    if (kpiEl && r4321 && rEq) {
+      var retRatio = Math.round((r4321.bt.cagr / rEq.bt.cagr) * 100);
+      var volRatio = Math.round((r4321.bt.vol / rEq.bt.vol) * 100);
+      var yrRange = (d.metadata.history_start || '1975-01').slice(0, 4) + '–' + (d.metadata.history_end || '2026-12').slice(0, 4);
+      kpiEl.innerHTML =
+        '<div class="th-kpi">' +
+          '<div class="th-kpi-val">' + retRatio + '% / ' + volRatio + '%</div>' +
+          '<div class="th-kpi-lbl">以約 ' + volRatio + '% 波動，換取 ' + retRatio + '% 美股回報</div>' +
+          '<div class="th-kpi-sub">' + yrRange + ' 本平台實測：4-3-2-1 年化回報 ' + r4321.bt.cagr + '%（純美股 ' + rEq.bt.cagr + '%），波動率僅 ' + r4321.bt.vol + '%（純美股 ' + rEq.bt.vol + '%）。</div>' +
+        '</div>' +
+        '<div class="th-kpi">' +
+          '<div class="th-kpi-val" style="color:var(--accent-jade)">' + r4321.bt.maxDD + '% vs ' + rEq.bt.maxDD + '%</div>' +
+          '<div class="th-kpi-lbl">52 年最深回撤大減逾半</div>' +
+          '<div class="th-kpi-sub">跨越多輪滯脹、科網泡沫與金融海嘯，多元配置顯著收窄資產淨值谷底跌幅。</div>' +
+        '</div>' +
+        '<div class="th-kpi">' +
+          '<div class="th-kpi-val" style="color:var(--accent-gold)">' + maxUnc.sharpe.toFixed(2) + '</div>' +
+          '<div class="th-kpi-lbl">9-ETF 前緣最大夏普比率</div>' +
+          '<div class="th-kpi-sub">以平台內置 9 類 ETF 預期回報與協方差優化（無風險利率 ' + cachedRf.toFixed(2) + '%），遠高於單一美股。</div>' +
+        '</div>' +
+        '<div class="th-kpi">' +
+          '<div class="th-kpi-val" style="color:var(--ink-primary)">' + (d.metadata.total_years || 52) + ' 年 / 9 類 ETF</div>' +
+          '<div class="th-kpi-lbl">與本平台數據 100% 同步</div>' +
+          '<div class="th-kpi-sub">涵蓋 ' + (d.metadata.total_months || 624) + ' 個月真實序列，每日隨平台市場數據自動更新運算。</div>' +
+        '</div>';
+    }
+
+    var proofEl = document.getElementById('th-part1-proof');
+    if (proofEl && r4321) {
+      var wAvgVol = 0;
+      keys.forEach(function (k) {
+        var wk = r4321.w[k] || 0;
+        if (wk > 0 && stats[k]) wAvgVol += wk * stats[k].hist_vol_pct;
+      });
+      var dropPct = wAvgVol > 0 ? Math.round((1 - r4321.vol / wAvgVol) * 100) : 0;
+      proofEl.innerHTML =
+        '• <strong>本平台 4-3-2-1 基準組合</strong>（40% SPY + 30% TLT + 20% 貨幣基金 + 10% GLD）：按 4 類資產單獨波動率加權平均為 <strong>' + wAvgVol.toFixed(1) + '%</strong> → 實際組合波動率僅 <strong>' + r4321.vol.toFixed(1) + '%</strong>，<strong>風險比各部分平均直降 ' + dropPct + '%</strong>。<br/>' +
+        '• <strong>均衡多元 ETF 組合（8 類資產）</strong>：預期回報 <strong>' + cachedRefStats[3].ret.toFixed(1) + '%</strong>，波動率僅 <strong>' + cachedRefStats[3].vol.toFixed(1) + '%</strong>（低於純美股 ' + stats.us_eq.hist_vol_pct.toFixed(1) + '% 逾四成）。';
+    }
+
+    switchEf(efMode);
+
+    var cTbl = document.getElementById('th-crisis-table');
+    if (cTbl && d.crisis_windows) {
+      var pEqW = LIVE_REF_PORTFOLIOS[2].w;
+      var p6040W = LIVE_REF_PORTFOLIOS[1].w;
+      var p4321W = LIVE_REF_PORTFOLIOS[0].w;
+      var pBalW = LIVE_REF_PORTFOLIOS[3].w;
+
+      var cRows = d.crisis_windows.map(function (cw) {
+        var rEqW = computeWindowReturn(months, returnsMap, pEqW, cw.start, cw.end);
+        var r60W = computeWindowReturn(months, returnsMap, p6040W, cw.start, cw.end);
+        var r43W = computeWindowReturn(months, returnsMap, p4321W, cw.start, cw.end);
+        var rBlW = computeWindowReturn(months, returnsMap, pBalW, cw.start, cw.end);
+        return '<tr>' +
+          '<td><strong>' + cw.name + '</strong><div style="font-family:var(--font-sans);font-size:.7rem;color:var(--ink-muted)">' + cw.start + ' 至 ' + cw.end + '</div></td>' +
+          '<td class="' + (rEqW < 0 ? 'th-neg' : 'th-pos') + '">' + fmtPct(rEqW) + '</td>' +
+          '<td class="' + (r60W < 0 ? 'th-neg' : 'th-pos') + '">' + fmtPct(r60W) + '</td>' +
+          '<td class="' + (r43W < 0 ? '' : 'th-pos') + '"><strong>' + fmtPct(r43W) + '</strong></td>' +
+          '<td class="' + (rBlW < 0 ? '' : 'th-pos') + '"><strong>' + fmtPct(rBlW) + '</strong></td>' +
+        '</tr>';
+      }).join('');
+
+      cTbl.innerHTML =
+        '<thead><tr><th>平台內置六大歷史危機窗口</th><th>100% 美股<br/>(SPY)</th><th>傳統 60/40<br/>(SPY/AGG)</th><th>4-3-2-1<br/>全天候</th><th>均衡多元<br/>8類 ETF</th></tr></thead>' +
+        '<tbody>' + cRows +
+        '<tr style="background:#F8F6F0"><td><strong>52 年全期最大回撤 (Max DD)</strong></td>' +
+          '<td class="th-neg">' + cachedRefStats[2].bt.maxDD + '%</td>' +
+          '<td>' + cachedRefStats[1].bt.maxDD + '%</td>' +
+          '<td class="th-pos"><strong>' + cachedRefStats[0].bt.maxDD + '%</strong></td>' +
+          '<td class="th-pos"><strong>' + cachedRefStats[3].bt.maxDD + '%</strong></td>' +
+        '</tr></tbody>';
+    }
+
+    var rTbl = document.getElementById('th-rebal-table');
+    if (rTbl) {
+      var w4321 = LIVE_REF_PORTFOLIOS[0].w;
+      var rbRows = [
+        { lbl: '每年 12 月再平衡（推薦）', res: backtestPortfolio(months, returnsMap, w4321, 12, 10), hi: true },
+        { lbl: '每季再平衡', res: backtestPortfolio(months, returnsMap, w4321, 3, 10), hi: false },
+        { lbl: '每月再平衡', res: backtestPortfolio(months, returnsMap, w4321, 1, 10), hi: false },
+        { lbl: '從不再平衡 (Buy & Hold)', res: backtestPortfolio(months, returnsMap, w4321, 0, 10), hi: false }
+      ];
+      rTbl.innerHTML =
+        '<thead><tr><th>再平衡方式</th><th>年化回報</th><th>波動率</th><th>夏普</th><th>最大回撤</th><th>年換手率</th></tr></thead>' +
+        '<tbody>' + rbRows.map(function (x) {
+          return '<tr style="' + (x.hi ? 'background:#E8F0FE;font-weight:700' : '') + '">' +
+            '<td>' + x.lbl + '</td>' +
+            '<td>' + x.res.cagr.toFixed(2) + '%</td>' +
+            '<td>' + x.res.vol.toFixed(2) + '%</td>' +
+            '<td style="color:var(--accent-jade);font-weight:700">' + x.res.sharpe.toFixed(2) + '</td>' +
+            '<td>' + x.res.maxDD.toFixed(1) + '%</td>' +
+            '<td>' + x.res.turnoverYr.toFixed(1) + '%</td>' +
+          '</tr>';
+        }).join('') + '</tbody>';
+    }
+  }
+
   function renderSelectedCard(pt) {
     var box = document.getElementById('th-selected-card');
-    if (!box || !pt) return;
-    var segs = [
-      { k: 'sp',   lbl: '標普500',   v: pt.sp,   c: '#0F1E32' },
-      { k: 'ndx',  lbl: '納指100',   v: pt.ndx,  c: '#1D4ED8' },
-      { k: 'em',   lbl: '新興市場',  v: pt.em,   c: '#60A5FA' },
-      { k: 'tb',   lbl: '短期美債',  v: pt.tb,   c: '#CBD5E1' },
-      { k: 'ltt',  lbl: '長期美債',  v: pt.ltt,  c: '#64748B' },
-      { k: 'hy',   lbl: '高收益債',  v: pt.hy,   c: '#B08D57' },
-      { k: 'gold', lbl: '黃金',      v: pt.gold, c: '#EAB308' }
-    ].filter(function (x) { return x.v > 0; });
+    if (!box || !pt || !macroData) return;
+    var keys = macroData.asset_keys || [];
+    var meta = macroData.asset_meta || {};
+
+    var segs = keys.map(function (k) {
+      var m = meta[k] || {};
+      return { k: k, lbl: m.name || k, ticker: m.ticker || '', v: pt.weights[k] || 0, c: m.color || '#64748B' };
+    }).filter(function (x) { return x.v > 0; });
 
     var barHtml = segs.map(function (x) {
-      return '<div title="' + x.lbl + ' ' + x.v + '%" style="width:' + x.v + '%;background:' + x.c + '"></div>';
+      return '<div title="' + x.lbl + ' (' + x.ticker + ') ' + x.v + '%" style="width:' + x.v + '%;background:' + x.c + '"></div>';
     }).join('');
     var legHtml = segs.map(function (x) {
-      return '<span><i class="th-wt-dot" style="background:' + x.c + '"></i>' + x.lbl + ' <strong>' + x.v + '%</strong></span>';
+      return '<span><i class="th-wt-dot" style="background:' + x.c + '"></i>' + x.lbl + ' <span style="color:var(--ink-muted)">(' + x.ticker.split('/')[0].trim() + ')</span> <strong>' + x.v + '%</strong></span>';
     }).join('');
 
     box.innerHTML =
       '<div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">' +
         '<div style="font-weight:700;color:var(--ink-primary);font-size:.92rem">已選前緣組合：' + pt.pt + (pt.isMaxSharpe ? '（最大夏普最優切點）' : '') + '</div>' +
-        '<div style="font-family:JetBrains Mono,monospace;font-size:.82rem;color:var(--accent-blue);font-weight:700">預期回報 ' + pt.ret.toFixed(1) + '% · 波動率 ' + pt.vol.toFixed(1) + '% · 夏普 ' + pt.sharpe.toFixed(2) + '</div>' +
+        '<div style="font-family:JetBrains Mono,monospace;font-size:.82rem;color:var(--accent-blue);font-weight:700">預期回報 ' + pt.ret.toFixed(2) + '% · 波動率 ' + pt.vol.toFixed(2) + '% · 夏普 ' + pt.sharpe.toFixed(2) + '</div>' +
       '</div>' +
       '<div class="th-wt-bar">' + barHtml + '</div>' +
       '<div class="th-wt-legend">' + legHtml + '</div>';
@@ -406,13 +638,17 @@
 
   function renderEfTable(rows) {
     var tbl = document.getElementById('th-ef-table');
-    if (!tbl) return;
-    var head = '<thead><tr><th>前緣點</th><th>標普</th><th>納指</th><th>短債</th><th>長債</th><th>高收益</th><th>黃金</th><th>回報</th><th>波動</th><th>夏普</th></tr></thead>';
+    if (!tbl || !macroData) return;
+    var keys = macroData.asset_keys || [];
+    var head = '<thead><tr><th>前緣點</th>' + keys.map(function (k) { return '<th>' + (SHORT_LABELS[k] || k) + '</th>'; }).join('') + '<th>回報</th><th>波動</th><th>夏普</th></tr></thead>';
     var body = '<tbody>' + rows.map(function (r, idx) {
       var cls = 'th-ef-row' + (idx === selectedPointIdx ? ' selected' : '');
       return '<tr class="' + cls + '" data-idx="' + idx + '">' +
         '<td><strong>' + r.pt + '</strong></td>' +
-        '<td>' + r.sp + '%</td><td>' + r.ndx + '%</td><td>' + r.tb + '%</td><td>' + r.ltt + '%</td><td>' + r.hy + '%</td><td>' + r.gold + '%</td>' +
+        keys.map(function (k) {
+          var v = r.weights[k] || 0;
+          return '<td style="' + (v === 0 ? 'color:#CBD5E1' : '') + '">' + (v > 0 ? v + '%' : '–') + '</td>';
+        }).join('') +
         '<td style="color:var(--accent-blue);font-weight:700">' + r.ret.toFixed(1) + '%</td>' +
         '<td>' + r.vol.toFixed(1) + '%</td>' +
         '<td style="color:var(--accent-jade);font-weight:700">' + r.sharpe.toFixed(2) + '</td>' +
@@ -432,25 +668,29 @@
 
   function renderEfChart() {
     var ctx = document.getElementById('th-ef-chart');
-    if (!ctx || typeof Chart === 'undefined') return;
+    if (!ctx || typeof Chart === 'undefined' || !macroData) return;
 
-    var rows = efMode === 'unconstrained' ? EF_UNCONSTRAINED : EF_GUARDRAILED;
-    var rf = 2.8;
+    var rows = cachedFrontiers[efMode] || [];
+    if (!rows.length) return;
     var maxPt = rows.find(function (r) { return r.isMaxSharpe; }) || rows[4];
-    var calSlope = (maxPt.ret - rf) / maxPt.vol;
-    var maxX = efMode === 'unconstrained' ? 21 : 16;
-    var calEndVol = efMode === 'unconstrained' ? 14 : 12;
+    var calSlope = maxPt.vol > 0 ? (maxPt.ret - cachedRf) / maxPt.vol : 0;
+    var maxVol = Math.max.apply(null, rows.map(function (r) { return r.vol; }).concat([15]));
+    var calEndVol = Math.min(maxVol, maxPt.vol * 1.6);
 
     var lineData = rows.map(function (r) { return { x: r.vol, y: r.ret, meta: r }; });
     var calData = [
-      { x: 0, y: rf },
+      { x: 0, y: cachedRf },
       { x: maxPt.vol, y: maxPt.ret },
-      { x: calEndVol, y: +(rf + calSlope * calEndVol).toFixed(2) }
+      { x: +calEndVol.toFixed(2), y: +(cachedRf + calSlope * calEndVol).toFixed(2) }
     ];
-    var fixedOthers = FIXED_PORTFOLIOS.filter(function (p) { return !p.highlight; }).map(function (p) {
-      return { x: p.vol, y: p.ret, meta: p };
+
+    var singleAssets = (macroData.asset_keys || []).map(function (k) {
+      var st = macroData.asset_stats.assets[k];
+      var m = macroData.asset_meta[k];
+      return { x: st.hist_vol_pct, y: st.exp_return_pct, meta: { name: m.name + ' (' + m.ticker.split('/')[0].trim() + ')', ret: st.exp_return_pct, vol: st.hist_vol_pct, sharpe: +((st.exp_return_pct - cachedRf) / Math.max(0.5, st.hist_vol_pct)).toFixed(2) } };
     });
-    var p4321 = FIXED_PORTFOLIOS[0];
+
+    var refPts = cachedRefStats.map(function (r) { return { x: r.vol, y: r.ret, meta: r }; });
     var selPt = rows[selectedPointIdx] || maxPt;
 
     if (efChart) { efChart.destroy(); efChart = null; }
@@ -460,7 +700,7 @@
       data: {
         datasets: [
           {
-            label: efMode === 'unconstrained' ? '無約束效率前緣 (P1–P10)' : '實戰護欄效率前緣 (B1–B10)',
+            label: efMode === 'unconstrained' ? '無約束 9-ETF 效率前緣 (P1–P10)' : '實戰護欄 9-ETF 效率前緣 (B1–B10)',
             data: lineData,
             showLine: true,
             borderColor: efMode === 'unconstrained' ? '#0F1E32' : '#0F766E',
@@ -473,7 +713,7 @@
             }),
             pointBorderColor: efMode === 'unconstrained' ? '#0F1E32' : '#0F766E',
             pointBorderWidth: 2,
-            tension: 0.28
+            tension: 0.25
           },
           {
             label: '資本配置線 (CAL · Max Sharpe 切線)',
@@ -485,19 +725,19 @@
             pointRadius: 0
           },
           {
-            label: '4-3-2-1 基準組合',
-            data: [{ x: p4321.vol, y: p4321.ret, meta: p4321 }],
+            label: '平台參考組合（4-3-2-1 / 60-40 / 均衡多元等）',
+            data: refPts,
             backgroundColor: '#1D4ED8',
             borderColor: '#FFFFFF',
-            borderWidth: 2,
-            pointRadius: 7.5
+            borderWidth: 1.8,
+            pointRadius: 6.5
           },
           {
-            label: '其他固定組合（B 60/40、C 純美股等）',
-            data: fixedOthers,
-            backgroundColor: 'rgba(100,116,139,0.22)',
+            label: '單一 ETF 資產類別（9 類內置 ETF）',
+            data: singleAssets,
+            backgroundColor: 'rgba(100,116,139,0.28)',
             borderColor: '#475569',
-            borderWidth: 1.5,
+            borderWidth: 1.4,
             pointRadius: 5
           }
         ]
@@ -513,11 +753,11 @@
                 var raw = c.raw || {};
                 if (raw.meta && raw.meta.pt) {
                   var m = raw.meta;
-                  return m.pt + ': 回報 ' + m.ret + '% · 波動 ' + m.vol + '% · 夏普 ' + m.sharpe;
+                  return m.pt + ': 預期回報 ' + m.ret + '% · 波動 ' + m.vol + '% · 夏普 ' + m.sharpe;
                 }
                 if (raw.meta && raw.meta.name) {
                   var f = raw.meta;
-                  return f.name + ': 回報 ' + f.ret + '% · 波動 ' + f.vol + '% · 夏普 ' + f.sharpe;
+                  return f.name + ': 預期回報 ' + f.ret + '% · 波動 ' + f.vol + '% · 夏普 ' + f.sharpe;
                 }
                 return c.dataset.label + ' (' + c.parsed.x + '%, ' + c.parsed.y + '%)';
               }
@@ -525,8 +765,8 @@
           }
         },
         scales: {
-          x: { min: 0, max: maxX, title: { display: true, text: '年化波動率（風險 %）', font: { size: 11, weight: 'bold' } }, ticks: { callback: function (v) { return v + '%'; } } },
-          y: { min: 3, max: efMode === 'unconstrained' ? 16 : 11.5, title: { display: true, text: '年化預期回報（%）', font: { size: 11, weight: 'bold' } }, ticks: { callback: function (v) { return v + '%'; } } }
+          x: { min: 0, max: Math.ceil(maxVol + 2), title: { display: true, text: '年化波動率（風險 %）', font: { size: 11, weight: 'bold' } }, ticks: { callback: function (v) { return v + '%'; } } },
+          y: { min: 3.5, max: 11.5, title: { display: true, text: '年化預期回報（CMA %）', font: { size: 11, weight: 'bold' } }, ticks: { callback: function (v) { return v + '%'; } } }
         }
       }
     });
@@ -534,10 +774,23 @@
     var cap = document.getElementById('th-ef-caption');
     if (cap) {
       cap.textContent = efMode === 'unconstrained'
-        ? '1992–2026 年 7 資產無約束效率前緣（無風險利率 2.8%）。Max Sharpe 切點為 P5 ★（回報 8.6% / 波動 8.0% / 夏普 0.73）；所有傳統固定組合均位於曲線下方。'
-        : '實戰護欄約束：標普 20–65%、納指 ≤25%、新興 ≤20%、短債 5–40%、長債 ≤40%、高收益 ≤25%、黃金 5–30%、股票合計 30–70%。護欄 Max Sharpe 約在 B6 ★（回報 8.2% / 波動 7.9% / 夏普 0.69）。';
+        ? '即時運算自本平台 9 大 ETF 資本市場假設與 52 年協方差矩陣（無風險利率 = 貨幣基金 ' + cachedRf.toFixed(2) + '%）。Max Sharpe 切點為 ' + maxPt.pt + '（預期回報 ' + maxPt.ret + '% / 波動 ' + maxPt.vol + '% / 夏普 ' + maxPt.sharpe + '）。'
+        : '實戰護欄約束：美股 15–50%、科技 ≤20%、港/國際 ≤20%、投級債 5–35%、長債 ≤25%、高收益 ≤20%、黃金 5–25%、REITs ≤15%、貨幣 5–30%。護欄 Max Sharpe 為 ' + maxPt.pt + '（預期回報 ' + maxPt.ret + '% / 波動 ' + maxPt.vol + '% / 夏普 ' + maxPt.sharpe + '）。';
     }
     renderSelectedCard(selPt);
+  }
+
+  function switchEf(mode) {
+    efMode = mode;
+    var rows = cachedFrontiers[mode] || [];
+    var msIdx = rows.findIndex(function (r) { return r.isMaxSharpe; });
+    selectedPointIdx = msIdx >= 0 ? msIdx : 4;
+    var btnUnc = document.getElementById('th-ef-btn-unc');
+    var btnGrd = document.getElementById('th-ef-btn-grd');
+    if (btnUnc) btnUnc.classList.toggle('active', mode === 'unconstrained');
+    if (btnGrd) btnGrd.classList.toggle('active', mode === 'guardrailed');
+    renderEfTable(rows);
+    renderEfChart();
   }
 
   function initPanel() {
@@ -567,20 +820,18 @@
 
     var btnUnc = document.getElementById('th-ef-btn-unc');
     var btnGrd = document.getElementById('th-ef-btn-grd');
-    function switchEf(mode) {
-      efMode = mode;
-      selectedPointIdx = mode === 'unconstrained' ? 4 : 5;
-      btnUnc.classList.toggle('active', mode === 'unconstrained');
-      btnGrd.classList.toggle('active', mode === 'guardrailed');
-      var rows = mode === 'unconstrained' ? EF_UNCONSTRAINED : EF_GUARDRAILED;
-      renderEfTable(rows);
-      renderEfChart();
-    }
     if (btnUnc && btnGrd) {
       btnUnc.addEventListener('click', function () { switchEf('unconstrained'); });
       btnGrd.addEventListener('click', function () { switchEf('guardrailed'); });
     }
-    switchEf('unconstrained');
+
+    fetch('data/market_macro_data.json?t=' + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) { populateFromLiveData(d); })
+      .catch(function (err) {
+        var cap = document.getElementById('th-ef-caption');
+        if (cap) cap.textContent = '無法讀取 data/market_macro_data.json：' + err;
+      });
   }
 
   function bindTabHook() {
