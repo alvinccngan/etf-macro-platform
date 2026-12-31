@@ -5400,250 +5400,555 @@
 "auto": true,
 "added": "2026-12-14",
 "lev": 2
+},
+{
+"t": "VDV",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "Vanguard Developed Markets ex US Value Index",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "REXC",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "Sprott Rare Earths Ex-China",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "VDG",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "Vanguard Developed Markets ex US Growth Index",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "GMIE",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "GMO International Equity",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "LYR",
+"m": "US",
+"cat": "broad",
+"sub": "價值因子",
+"zh": "Lyrical U.S. Value Equity",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "3186.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "E",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "KBWB",
+"m": "US",
+"cat": "theme",
+"sub": "金融",
+"zh": "Invesco KBW Bank",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "VEU",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "Vanguard FTSE All-World ex-US",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "AVEM",
+"m": "US",
+"cat": "region",
+"sub": "新興市場",
+"zh": "Avantis Emerging Markets Equity",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "SPDW",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "State Street SPDR Portfolio Developed World ex-U",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "VONG",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard Russell 1000 Growth",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "VO",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard Morningstar Mid-Cap",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "IVE",
+"m": "US",
+"cat": "broad",
+"sub": "價值因子",
+"zh": "iShares S&P 500 Value",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "IUSG",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares Core S&P U.S. Growth",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "IYW",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares U.S. Technology",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "EFV",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "iShares MSCI EAFE Value",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31"
+},
+{
+"t": "ANSS",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Leverage Shares 1X Short Anthropic Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": -1
+},
+{
+"t": "ANTZ",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tradr 2X Short Anthropic Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": -2
+},
+{
+"t": "SPAX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "T-REX 2X Long SPCX Daily Target",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "ANTT",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tradr 2X Long Anthropic Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "LOFF",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Direxion Daily SpaceX Bull 2X",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "LITX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tradr 2X Long Lite Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "BMNZ",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Defiance Daily Target 2X Short BMNR",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": -2
+},
+{
+"t": "COHX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tradr 2X Long COHR Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "ORCU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Direxion Daily ORCL Bull 2X",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "SKDD",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "GraniteShares 2x Short SK Hynix Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": -2
+},
+{
+"t": "AIL",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "GraniteShares 2x Long Anthropic Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "IREZ",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tradr 2X Short Iren Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": -2
+},
+{
+"t": "SPCF",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Proshares Ultra Spacex",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "SKUU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Graniteshares 2x Long SK Hynix Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "AAOX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tradr 2X Long AAOI Daily",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
+},
+{
+"t": "7548.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "Global X Leveraged And Inverse Series Ofc - Glob",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": -2
+},
+{
+"t": "7248.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "Global X Kospi 200 Daily (2X) Leveraged Product",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-31",
+"lev": 2
 }
 ],
 "refresh": {
-"date": "2026-12-14",
+"date": "2026-12-31",
 "added": [
 {
-"t": "XQQI",
-"name": "NEOS Boosted Nasdaq-100 High Income",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "XBCI",
-"name": "NEOS Boosted Bitcoin High Income",
-"cat": "theme",
-"sub": "虛擬資產"
-},
-{
-"t": "MKTN",
-"name": "Federated Hermes MDT Market Neutral",
-"cat": "multi_asset",
-"sub": "對沖/尾部保護"
-},
-{
-"t": "ICPI",
-"name": "iShares 0-1 Year TIPS Bond",
-"cat": "ust_cash",
-"sub": "現金/T-Bill"
-},
-{
-"t": "PQUS",
-"name": "Pictet AI Enhanced US Equity",
-"cat": "theme",
-"sub": "半導體/AI"
-},
-{
-"t": "XSPI",
-"name": "NEOS Boosted S&P 500 High Income",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "VEXC",
-"name": "Vanguard Emerging Markets Ex-China",
-"cat": "region",
-"sub": "中國"
-},
-{
-"t": "GTPE",
-"name": "Goldman Sachs MSCI World Private Equity Return T",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "3537.HK",
-"name": "CSOP KOSPI 200 Covered Call Active",
-"cat": "covered_call",
-"sub": "港股類"
-},
-{
-"t": "3428.HK",
-"name": "Global X China Life Franklin HK-US Equity Select",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "3559.HK",
-"name": "Harvest Star Chip",
-"cat": "theme",
-"sub": "半導體/AI"
-},
-{
-"t": "3555.HK",
-"name": "Global X Hang Seng High Dividend Yield Enhanced ",
-"cat": "dividend_income",
-"sub": "港股高息"
-},
-{
-"t": "3472.HK",
-"name": "ChinaAMC USD Digital Money Market",
-"cat": "ust_cash",
-"sub": "貨幣市場"
-},
-{
-"t": "3535.HK",
-"name": "CSOP Nomura FTSE HK-Japan Equity Cash Flow Focus",
-"cat": "ust_cash",
-"sub": "貨幣市場"
-},
-{
-"t": "3590.HK",
-"name": "ChinaAMC FTSE Hong Kong High Dividend Income",
-"cat": "dividend_income",
-"sub": "港股高息"
-},
-{
-"t": "VBIL",
-"name": "Vanguard 0-3 Month Treasury Bill",
-"cat": "ust_cash",
-"sub": "現金/T-Bill"
-},
-{
-"t": "SCHF",
-"name": "Schwab International Equity",
+"t": "VDV",
+"name": "Vanguard Developed Markets ex US Value Index",
 "cat": "region",
 "sub": "已發展市場"
 },
 {
-"t": "SCHG",
-"name": "Schwab U.S. Large-Cap Growth",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "FBTC",
-"name": "Fidelity Wise Origin Bitcoin",
+"t": "REXC",
+"name": "Sprott Rare Earths Ex-China",
 "cat": "theme",
-"sub": "虛擬資產"
+"sub": "資源股"
 },
 {
-"t": "IWB",
-"name": "iShares Russell 1000",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "IXUS",
-"name": "iShares Core MSCI Total International Stock",
+"t": "VDG",
+"name": "Vanguard Developed Markets ex US Growth Index",
 "cat": "region",
 "sub": "已發展市場"
 },
 {
-"t": "URTH",
-"name": "iShares MSCI World",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "SPYG",
-"name": "State Street SPDR Portfolio S&P 500 Growth",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
-"t": "IDEV",
-"name": "iShares Core MSCI International Developed Market",
+"t": "GMIE",
+"name": "GMO International Equity",
 "cat": "region",
 "sub": "已發展市場"
 },
 {
-"t": "EMXC",
-"name": "iShares MSCI Emerging Markets ex China",
+"t": "LYR",
+"name": "Lyrical U.S. Value Equity",
+"cat": "broad",
+"sub": "價值因子"
+},
+{
+"t": "3186.HK",
+"name": "E",
+"cat": "theme",
+"sub": "醫療/生科"
+},
+{
+"t": "KBWB",
+"name": "Invesco KBW Bank",
+"cat": "theme",
+"sub": "金融"
+},
+{
+"t": "VEU",
+"name": "Vanguard FTSE All-World ex-US",
 "cat": "region",
-"sub": "中國"
+"sub": "已發展市場"
 },
 {
-"t": "SNXX",
-"name": "Tradr 2X Long Sndk Daily",
+"t": "AVEM",
+"name": "Avantis Emerging Markets Equity",
+"cat": "region",
+"sub": "新興市場"
+},
+{
+"t": "SPDW",
+"name": "State Street SPDR Portfolio Developed World ex-U",
+"cat": "region",
+"sub": "已發展市場"
+},
+{
+"t": "VONG",
+"name": "Vanguard Russell 1000 Growth",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "VO",
+"name": "Vanguard Morningstar Mid-Cap",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "IVE",
+"name": "iShares S&P 500 Value",
+"cat": "broad",
+"sub": "價值因子"
+},
+{
+"t": "IUSG",
+"name": "iShares Core S&P U.S. Growth",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "IYW",
+"name": "iShares U.S. Technology",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "EFV",
+"name": "iShares MSCI EAFE Value",
+"cat": "region",
+"sub": "已發展市場"
+},
+{
+"t": "ANSS",
+"name": "Leverage Shares 1X Short Anthropic Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "SNDQ",
-"name": "Tradr 2X Short SNDK Daily",
+"t": "ANTZ",
+"name": "Tradr 2X Short Anthropic Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "CORD",
-"name": "T-REX 2X Inverse CRWV Daily Target",
+"t": "SPAX",
+"name": "T-REX 2X Long SPCX Daily Target",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "MUZ",
-"name": "Defiance Daily Target 2X Short MU",
+"t": "ANTT",
+"name": "Tradr 2X Long Anthropic Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "ANTO",
-"name": "Direxion Daily Anthropic Bull 2X",
+"t": "LOFF",
+"name": "Direxion Daily SpaceX Bull 2X",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "ANTD",
-"name": "Direxion Daily Anthropic Bear 2X",
+"t": "LITX",
+"name": "Tradr 2X Long Lite Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "RAM",
-"name": "Roundhill T-REX 2x Long DRAM Daily Target",
+"t": "BMNZ",
+"name": "Defiance Daily Target 2X Short BMNR",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "ANDD",
-"name": "Leverage Shares 2X Short Anthropic Daily",
+"t": "COHX",
+"name": "Tradr 2X Long COHR Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "NBIZ",
-"name": "Tradr 2X Short Nbis Daily",
+"t": "ORCU",
+"name": "Direxion Daily ORCL Bull 2X",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "BEX",
-"name": "Tradr 2X Long BE Daily",
+"t": "SKDD",
+"name": "GraniteShares 2x Short SK Hynix Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "AXTX",
-"name": "Tradr 2X Long AXTI Daily",
+"t": "AIL",
+"name": "GraniteShares 2x Long Anthropic Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "ANUU",
-"name": "Leverage Shares 2X Long Anthropic Daily",
+"t": "IREZ",
+"name": "Tradr 2X Short Iren Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "BEZ",
-"name": "Tradr 2X Short Be Daily",
+"t": "SPCF",
+"name": "Proshares Ultra Spacex",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "BMNU",
-"name": "T-REX 2X Long BMNR Daily Target",
+"t": "SKUU",
+"name": "Graniteshares 2x Long SK Hynix Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
 },
 {
-"t": "NBIG",
-"name": "Leverage Shares 2X Long NBIS Daily",
+"t": "AAOX",
+"name": "Tradr 2X Long AAOI Daily",
 "cat": "structured",
 "sub": "單一股票槓桿/反向"
+},
+{
+"t": "7548.HK",
+"name": "Global X Leveraged And Inverse Series Ofc - Glob",
+"cat": "structured",
+"sub": "指數槓桿/反向"
+},
+{
+"t": "7248.HK",
+"name": "Global X Kospi 200 Daily (2X) Leveraged Product",
+"cat": "structured",
+"sub": "指數槓桿/反向"
 }
 ],
 "removed": [],
@@ -5651,344 +5956,344 @@
 {
 "t": "SCHB",
 "name": "Schwab U.S. Broad Market ETF",
-"adv_usd": 370259750,
+"adv_usd": 311902229,
 "inception": "2009-11"
-},
-{
-"t": "VFLO",
-"name": "Victoryshares Free Cash Flow ETF",
-"adv_usd": 141586033,
-"inception": "2023-06"
 },
 {
 "t": "VTEB",
 "name": "Vanguard Tax-Exempt Bond Index Fund ETF Shares",
-"adv_usd": 841437982,
+"adv_usd": 1412838851,
 "inception": "2015-08"
-},
-{
-"t": "FNDX",
-"name": "Schwab Fundamental U.S. Large Company ETF",
-"adv_usd": 145187777,
-"inception": "2013-08"
-},
-{
-"t": "BNDX",
-"name": "Vanguard Total International Bond Index Fund ETF Shares",
-"adv_usd": 289537276,
-"inception": "2013-06"
-},
-{
-"t": "ITOT",
-"name": "iShares Core S&P Total U.S. Stock Market ETF",
-"adv_usd": 390517127,
-"inception": "2004-01"
-},
-{
-"t": "SPHY",
-"name": "State Street SPDR Portfolio High Yield Bond Index ETF",
-"adv_usd": 161239551,
-"inception": "2012-06"
-},
-{
-"t": "BINC",
-"name": "iShares Flexible Income Active ETF",
-"adv_usd": 155768405,
-"inception": "2023-05"
-},
-{
-"t": "VXF",
-"name": "Vanguard Extended Market Index Fund ETF Shares",
-"adv_usd": 140858846,
-"inception": "2002-01"
-},
-{
-"t": "FBND",
-"name": "Fidelity Total Bond ETF",
-"adv_usd": 186454979,
-"inception": "2014-10"
-},
-{
-"t": "BOXX",
-"name": "Alpha Architect 1-3 Month Box ETF",
-"adv_usd": 444371659,
-"inception": "2022-12"
-},
-{
-"t": "BSV",
-"name": "Vanguard Short-Term Bond Index Fund ETF Shares",
-"adv_usd": 206046498,
-"inception": "2007-04"
-},
-{
-"t": "SCYB",
-"name": "Schwab High Yield Bond ETF",
-"adv_usd": 33156670,
-"inception": "2023-07"
-},
-{
-"t": "VCSH",
-"name": "Vanguard Short-Term Corporate Bond Index Fund ETF Shares",
-"adv_usd": 467015595,
-"inception": "2009-11"
-},
-{
-"t": "JPST",
-"name": "JPMorgan Ultra-Short Income ETF",
-"adv_usd": 377045151,
-"inception": "2017-05"
-},
-{
-"t": "BIZD",
-"name": "VanEck BDC Income ETF",
-"adv_usd": 30740047,
-"inception": "2013-02"
-},
-{
-"t": "MUB",
-"name": "iShares National Muni Bond ETF",
-"adv_usd": 1171141681,
-"inception": "2007-09"
-},
-{
-"t": "USHY",
-"name": "iShares Broad USD High Yield Corporate Bond ETF",
-"adv_usd": 565838824,
-"inception": "2017-10"
-},
-{
-"t": "JPIE",
-"name": "JPMorgan Income ETF",
-"adv_usd": 106472214,
-"inception": "2021-11"
 },
 {
 "t": "ZCSH",
 "name": "The Zcash ETF",
-"adv_usd": 29945293,
+"adv_usd": 39118319,
 "inception": "2021-10"
 },
 {
-"t": "IUSB",
-"name": "iShares Core Universal USD Bond ETF",
-"adv_usd": 289577896,
-"inception": "2014-06"
+"t": "VXF",
+"name": "Vanguard Extended Market Index Fund ETF Shares",
+"adv_usd": 139826219,
+"inception": "2002-01"
 },
 {
-"t": "PGX",
-"name": "Invesco Preferred ETF",
-"adv_usd": 126673368,
-"inception": "2008-01"
+"t": "MUB",
+"name": "iShares National Muni Bond ETF",
+"adv_usd": 1733136160,
+"inception": "2007-09"
+},
+{
+"t": "ITOT",
+"name": "iShares Core S&P Total U.S. Stock Market ETF",
+"adv_usd": 370632895,
+"inception": "2004-01"
+},
+{
+"t": "VFLO",
+"name": "Victoryshares Free Cash Flow ETF",
+"adv_usd": 139509850,
+"inception": "2023-06"
+},
+{
+"t": "BNDX",
+"name": "Vanguard Total International Bond Index Fund ETF Shares",
+"adv_usd": 306039883,
+"inception": "2013-06"
+},
+{
+"t": "SPHY",
+"name": "State Street SPDR Portfolio High Yield Bond Index ETF",
+"adv_usd": 201999764,
+"inception": "2012-06"
+},
+{
+"t": "BOXX",
+"name": "Alpha Architect 1-3 Month Box ETF",
+"adv_usd": 434151855,
+"inception": "2022-12"
+},
+{
+"t": "VCSH",
+"name": "Vanguard Short-Term Corporate Bond Index Fund ETF Shares",
+"adv_usd": 509424567,
+"inception": "2009-11"
+},
+{
+"t": "FNDX",
+"name": "Schwab Fundamental U.S. Large Company ETF",
+"adv_usd": 146197616,
+"inception": "2013-08"
+},
+{
+"t": "FBND",
+"name": "Fidelity Total Bond ETF",
+"adv_usd": 177371957,
+"inception": "2014-10"
+},
+{
+"t": "BINC",
+"name": "iShares Flexible Income Active ETF",
+"adv_usd": 180995509,
+"inception": "2023-05"
+},
+{
+"t": "BIZD",
+"name": "VanEck BDC Income ETF",
+"adv_usd": 41790653,
+"inception": "2013-02"
+},
+{
+"t": "BCI",
+"name": "abrdn Bloomberg All Commodity Strategy K-1 Free ETF",
+"adv_usd": 67405600,
+"inception": "2017-03"
+},
+{
+"t": "JPIE",
+"name": "JPMorgan Income ETF",
+"adv_usd": 126984629,
+"inception": "2021-11"
+},
+{
+"t": "JPST",
+"name": "JPMorgan Ultra-Short Income ETF",
+"adv_usd": 410737345,
+"inception": "2017-05"
+},
+{
+"t": "USHY",
+"name": "iShares Broad USD High Yield Corporate Bond ETF",
+"adv_usd": 622554875,
+"inception": "2017-10"
 },
 {
 "t": "ACWX",
 "name": "iShares MSCI ACWI ex U.S. ETF",
-"adv_usd": 247416006,
+"adv_usd": 309537619,
 "inception": "2008-04"
-},
-{
-"t": "USIG",
-"name": "iShares Broad USD Investment Grade Corporate Bond ETF",
-"adv_usd": 120834054,
-"inception": "2007-01"
-},
-{
-"t": "VOX",
-"name": "Vanguard Communication Services Index Fund ETF Shares",
-"adv_usd": 56070809,
-"inception": "2004-09"
-},
-{
-"t": "SPTM",
-"name": "State Street SPDR Portfolio S&P 1500 Composite Stock Market ETF",
-"adv_usd": 83915799,
-"inception": "2000-10"
-},
-{
-"t": "BIV",
-"name": "Vanguard Intermediate-Term Bond Index Fund ETF Shares",
-"adv_usd": 178925673,
-"inception": "2007-04"
-},
-{
-"t": "POMG",
-"name": "PRIMECAP Odyssey Discovery ETF",
-"adv_usd": 4925322,
-"inception": "2026-10"
-},
-{
-"t": "SCHZ",
-"name": "Schwab U.S. Aggregate Bond ETF",
-"adv_usd": 69136212,
-"inception": "2011-07"
-},
-{
-"t": "VUSB",
-"name": "Vanguard Ultra-Short Bond ETF",
-"adv_usd": 79627767,
-"inception": "2021-04"
 },
 {
 "t": "BLV",
 "name": "Vanguard Long-Term Bond Index Fund ETF Shares",
-"adv_usd": 51527631,
+"adv_usd": 48327349,
 "inception": "2007-04"
+},
+{
+"t": "VUSB",
+"name": "Vanguard Ultra-Short Bond ETF",
+"adv_usd": 109223046,
+"inception": "2021-04"
+},
+{
+"t": "PGX",
+"name": "Invesco Preferred ETF",
+"adv_usd": 105846230,
+"inception": "2008-01"
+},
+{
+"t": "BSV",
+"name": "Vanguard Short-Term Bond Index Fund ETF Shares",
+"adv_usd": 294459759,
+"inception": "2007-04"
+},
+{
+"t": "VOX",
+"name": "Vanguard Communication Services Index Fund ETF Shares",
+"adv_usd": 64000511,
+"inception": "2004-09"
+},
+{
+"t": "HYD",
+"name": "VanEck High Yield Muni ETF",
+"adv_usd": 151379660,
+"inception": "2009-02"
 },
 {
 "t": "VPL",
 "name": "Vanguard FTSE Pacific Index Fund ETF Shares",
-"adv_usd": 88838652,
+"adv_usd": 103702873,
 "inception": "2005-03"
+},
+{
+"t": "BIV",
+"name": "Vanguard Intermediate-Term Bond Index Fund ETF Shares",
+"adv_usd": 182358918,
+"inception": "2007-04"
+},
+{
+"t": "SPTM",
+"name": "State Street SPDR Portfolio S&P 1500 Composite Stock Market ETF",
+"adv_usd": 63788365,
+"inception": "2000-10"
+},
+{
+"t": "SCHZ",
+"name": "Schwab U.S. Aggregate Bond ETF",
+"adv_usd": 78146930,
+"inception": "2011-07"
+},
+{
+"t": "PYLD",
+"name": "PIMCO ETF Trust - PIMCO Multisector Bond Active Exchange-Traded Fund",
+"adv_usd": 251865195,
+"inception": "2023-06"
+},
+{
+"t": "MAGP",
+"name": "Roundhill Magnificent Seven Plus ETF",
+"adv_usd": 3039815,
+"inception": "2026-11"
+},
+{
+"t": "PULS",
+"name": "PGIM Ultra Short Bond ETF",
+"adv_usd": 198336163,
+"inception": "2018-04"
+},
+{
+"t": "SCMB",
+"name": "Schwab Municipal Bond ETF",
+"adv_usd": 117944827,
+"inception": "2022-10"
 },
 {
 "t": "VWOB",
 "name": "Vanguard Emerging Markets Government Bond Index Fund ETF Shares",
-"adv_usd": 42182007,
+"adv_usd": 51113393,
 "inception": "2013-06"
 },
 {
 "t": "PAAA",
 "name": "PGIM AAA CLO ETF",
-"adv_usd": 163105952,
+"adv_usd": 184295488,
 "inception": "2023-07"
 },
 {
 "t": "FLOT",
 "name": "iShares Floating Rate Bond ETF",
-"adv_usd": 111450299,
+"adv_usd": 123768459,
 "inception": "2011-06"
-},
-{
-"t": "MGC",
-"name": "Vanguard Morningstar Mega Cap ETF",
-"adv_usd": 37170648,
-"inception": "2007-12"
-},
-{
-"t": "SHYG",
-"name": "iShares 0-5 Year High Yield Corporate Bond ETF",
-"adv_usd": 83082770,
-"inception": "2013-10"
-},
-{
-"t": "SCHI",
-"name": "Schwab 5-10 Year Corporate Bond ETF",
-"adv_usd": 46959041,
-"inception": "2019-10"
 },
 {
 "t": "OEF",
 "name": "iShares S&P 100 ETF",
-"adv_usd": 95232981,
+"adv_usd": 88352361,
 "inception": "2000-10"
 },
 {
-"t": "PULS",
-"name": "PGIM Ultra Short Bond ETF",
-"adv_usd": 182070751,
-"inception": "2018-04"
+"t": "VCRB",
+"name": "Vanguard Core Bond ETF",
+"adv_usd": 85873992,
+"inception": "2023-12"
 },
 {
-"t": "SPDW",
-"name": "State Street SPDR Portfolio Developed World ex-U",
-"adv_usd": 298614634
-},
-{
-"t": "AVEM",
-"name": "Avantis Emerging Markets Equity",
-"adv_usd": 285146985
-},
-{
-"t": "VONG",
-"name": "Vanguard Russell 1000 Growth",
-"adv_usd": 282643077
-},
-{
-"t": "KBWB",
-"name": "Invesco KBW Bank",
-"adv_usd": 282088129
-},
-{
-"t": "BITO",
-"name": "ProShares Bitcoin",
-"adv_usd": 280611046
-},
-{
-"t": "VEU",
-"name": "Vanguard FTSE All-World ex-US",
-"adv_usd": 277827508
-},
-{
-"t": "IVW",
-"name": "iShares S&P 500 Growth",
-"adv_usd": 249178611
-},
-{
-"t": "IVE",
-"name": "iShares S&P 500 Value",
-"adv_usd": 239550421
-},
-{
-"t": "VO",
-"name": "Vanguard Morningstar Mid-Cap",
-"adv_usd": 236754364
-},
-{
-"t": "IYW",
-"name": "iShares U.S. Technology",
-"adv_usd": 235936922
-},
-{
-"t": "IEUR",
-"name": "iShares Core MSCI Europe",
-"adv_usd": 220711247
-},
-{
-"t": "SPTL",
-"name": "State Street SPDR Portfolio Long Term Treasury I",
-"adv_usd": 208863164
-},
-{
-"t": "IWR",
-"name": "iShares Russell Mid-Cap",
-"adv_usd": 208013039
-},
-{
-"t": "SCHH",
-"name": "Schwab U.S. REIT",
-"adv_usd": 196369962
-},
-{
-"t": "SPYV",
-"name": "State Street SPDR Portfolio S&P 500 Value",
-"adv_usd": 193728065
-},
-{
-"t": "VTWO",
-"name": "Vanguard Russell 2000",
-"adv_usd": 190603161
+"t": "TCAF",
+"name": "T. Rowe Price Capital Appreciation Equity ETF",
+"adv_usd": 37490667,
+"inception": "2023-06"
 },
 {
 "t": "IWN",
 "name": "iShares Russell 2000 Value",
-"adv_usd": 185157024
+"adv_usd": 212979217
 },
 {
-"t": "IUSG",
-"name": "iShares Core S&P U.S. Growth",
-"adv_usd": 184783886
+"t": "SPYV",
+"name": "State Street SPDR Portfolio S&P 500 Value",
+"adv_usd": 211643539
 },
 {
-"t": "VB",
-"name": "Vanguard Morningstar Small-Cap",
-"adv_usd": 178612104
+"t": "SCHH",
+"name": "Schwab U.S. REIT",
+"adv_usd": 210529257
+},
+{
+"t": "IWR",
+"name": "iShares Russell Mid-Cap",
+"adv_usd": 209768286
+},
+{
+"t": "IVW",
+"name": "iShares S&P 500 Growth",
+"adv_usd": 205912622
 },
 {
 "t": "SCHE",
 "name": "Schwab Emerging Markets Equity",
-"adv_usd": 175930686
+"adv_usd": 192630302
+},
+{
+"t": "IEUR",
+"name": "iShares Core MSCI Europe",
+"adv_usd": 192342678
+},
+{
+"t": "CGDV",
+"name": "Capital Group Dividend Value",
+"adv_usd": 190181661
+},
+{
+"t": "AVDE",
+"name": "Avantis International Equity",
+"adv_usd": 188556500
+},
+{
+"t": "SPTL",
+"name": "State Street SPDR Portfolio Long Term Treasury I",
+"adv_usd": 187119466
+},
+{
+"t": "IWP",
+"name": "iShares Russell Mid-Cap Growth",
+"adv_usd": 183399093
+},
+{
+"t": "VB",
+"name": "Vanguard Morningstar Small-Cap",
+"adv_usd": 179074966
+},
+{
+"t": "VONV",
+"name": "Vanguard Russell 1000 Value",
+"adv_usd": 176628290
+},
+{
+"t": "CGGR",
+"name": "Capital Group Growth",
+"adv_usd": 173272232
+},
+{
+"t": "BITO",
+"name": "ProShares Bitcoin",
+"adv_usd": 171787194
+},
+{
+"t": "EFG",
+"name": "iShares MSCI EAFE Growth",
+"adv_usd": 167545095
+},
+{
+"t": "IWO",
+"name": "iShares Russell 2000 Growth",
+"adv_usd": 157281424
+},
+{
+"t": "AVLV",
+"name": "Avantis US Large Cap Value",
+"adv_usd": 154158238
+},
+{
+"t": "SCZ",
+"name": "iShares MSCI EAFE Small-Cap",
+"adv_usd": 150127125
+},
+{
+"t": "IWV",
+"name": "iShares Russell 3000",
+"adv_usd": 149727870
 }
 ],
-"total": 622
+"total": 655
 }
 }
